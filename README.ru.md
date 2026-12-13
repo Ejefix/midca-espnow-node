@@ -77,6 +77,37 @@ idf.py build
 idf.py -p COMx flash monitor
 ```
 
+## Обновить подпись платы
+
+Прошивка работает только на той плате, под которую подписана. Если в логе
+
+```
+[ALERT] signature does not match this board (deviceId=4547492480472)
+```
+
+значит вшита подпись другой платы — переподпишите эту:
+
+```powershell
+# Скрипт подписи лежит в проекте Ed25519 (владелец компонента).
+D:\MIDCA_IDF\Ed25519\tools\sign_mac.ps1 -Mac <MAC или deviceId>
+
+# Пересобрать и прошить.
+idf.py -C D:\MIDCA_IDF\ESP_NOW_NODE build
+idf.py -C D:\MIDCA_IDF\ESP_NOW_NODE -p COMx flash monitor
+```
+
+Скрипт пишет `Ed25519/components/ed25519/include/device_signature.h` — тот самый
+компонент, который этот проект использует через `EXTRA_COMPONENT_DIRS`.
+`deviceId` из строки `[ALERT]` можно передать как есть, либо использовать MAC
+(`d8:85:ac:cb:22:04`).
+
+Сам ключ подписи (`certs/mfr_sk.pem`) лежит в `Ed25519/certs/` и в git не
+попадает.
+
+> Примечание: локально есть ещё необязательный
+> `tools/generate_device_signature.ps1`, который подписывает подключённую плату
+> автоматически перед сборкой. В репозиторий он **не** входит.
+
 ## Лицензия
 
 MIT — см. [LICENSE](LICENSE).

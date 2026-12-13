@@ -78,6 +78,37 @@ idf.py build
 idf.py -p COMx flash monitor
 ```
 
+## Update the board signature
+
+The firmware runs only on the board it was signed for. If the log shows
+
+```
+[ALERT] signature does not match this board (deviceId=4547492480472)
+```
+
+the embedded signature is for another board — re-sign this one:
+
+```powershell
+# The signer lives in the Ed25519 project (the component owner).
+D:\MIDCA_IDF\Ed25519\tools\sign_mac.ps1 -Mac <MAC or deviceId>
+
+# Rebuild and flash.
+idf.py -C D:\MIDCA_IDF\ESP_NOW_NODE build
+idf.py -C D:\MIDCA_IDF\ESP_NOW_NODE -p COMx flash monitor
+```
+
+The script writes `Ed25519/components/ed25519/include/device_signature.h` — the
+same component this project uses via `EXTRA_COMPONENT_DIRS`. The `deviceId`
+from the `[ALERT]` line can be passed as is, or use the MAC form
+(`d8:85:ac:cb:22:04`).
+
+The signing key itself (`certs/mfr_sk.pem`) lives in `Ed25519/certs/` and is
+never committed.
+
+> Note: locally there is also an optional `tools/generate_device_signature.ps1`
+> that signs the connected board automatically before the build. It is **not**
+> part of the repository.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
