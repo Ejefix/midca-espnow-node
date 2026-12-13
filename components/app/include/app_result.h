@@ -15,7 +15,8 @@ enum class AppResult : uint8_t
     ButtonInitFailed,  // the BOOT button did not come up
     SignatureFailed,   // the manufacturer signature is missing or wrong
     EspNowInitFailed,  // ESP-NOW did not come up
-    TaskCreateFailed   // the node task could not be created
+    TaskCreateFailed,  // the node task could not be created
+    NotInitialized     // the node is not created: init() was not called
 };
 
 /* Error text for logs. */

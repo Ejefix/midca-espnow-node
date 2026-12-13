@@ -31,5 +31,5 @@ AppResult init(int core);
 
 /* begin — one poll iteration: show the normal state, pump ESP-NOW and read
  * the BOOT button. Never blocks. */
-void begin();
+AppResult begin();
 } // namespace espnowNodeAPI

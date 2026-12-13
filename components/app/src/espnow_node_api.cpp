@@ -252,12 +252,15 @@ AppResult init(int core)
     return gNode->init(core);
 }
 
-void begin()
+AppResult begin()
 {
-    if (gNode != nullptr)
+    if (gNode == nullptr)
     {
-        gNode->begin();
+        return AppResult::NotInitialized;
     }
+
+    gNode->begin();
+    return AppResult::Ok;
 }
 } // namespace espnowNodeAPI
 

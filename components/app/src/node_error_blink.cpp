@@ -59,6 +59,9 @@ constexpr NodeErrorBlink<AppResult> kAppErrorBlinks[] = {
     {AppResult::TaskCreateFailed,
      NodeErrorGroup::Node, 2, "AppResult::TaskCreateFailed"},
 
+    {AppResult::NotInitialized,
+     NodeErrorGroup::Node, 3, "AppResult::NotInitialized"},
+
     /* The node-level signature state; the exact detail (1..3 below) is shown
      * instead whenever it is known. */
     {AppResult::SignatureFailed,
