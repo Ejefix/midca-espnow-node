@@ -2,6 +2,11 @@
 
 **English** | [Русский](README.ru.md)
 
+> **Status: under development.**
+> The project is being actively developed: the API, the set of components and
+> the behaviour of the firmware may change at any time. Do not rely on it yet
+> as a stable product.
+
 Part of the [MIDCA](https://midca.by/en/) project — open components of the MIDCA control system.
 
 Integration firmware for an ESP-NOW node. **ESP-NOW is the main function**; the
