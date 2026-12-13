@@ -1,11 +1,52 @@
 #include "node_state_blink.h"
 
+#include "led.h" // LedPattern, LedBrightnessPattern, LedColor, LedColorPriority, led::apply
+
 namespace
 {
 /*
- * One row of the state table. Private to this file: the public header only
- * exposes NodePattern and the lookup functions.
+ * NodePattern — a normal-state pattern: either brightness breathing or
+ * on/off blinking. Exactly one of `breath` / `blink` is meaningful, chosen
+ * by `kind`.
+ *
+ * Private to this file: callers only know NodeState and use
+ * applyNodeStatePattern(), so the pattern type never leaks into the header.
  */
+struct NodePattern
+{
+    enum class Kind : uint8_t
+    {
+        Breath = 0,
+        Blink
+    };
+
+    Kind kind{Kind::Breath};
+    LedBrightnessPattern breath{};
+    LedPattern blink{};
+
+    static constexpr NodePattern breathPattern(LedColor color, uint8_t brightnessLow,
+                                               uint8_t brightnessHigh, uint32_t periodMs,
+                                               LedColorPriority priority, uint32_t durationMs)
+    {
+        return NodePattern{Kind::Breath,
+                           LedBrightnessPattern{color, brightnessLow, brightnessHigh,
+                                                periodMs, priority, durationMs},
+                           LedPattern{}};
+    }
+
+    static constexpr NodePattern blinkPattern(LedColor color, uint8_t brightness,
+                                              uint8_t longBlinks, uint8_t shortBlinks,
+                                              uint32_t timeMs, LedColorPriority priority,
+                                              uint32_t durationMs)
+    {
+        return NodePattern{Kind::Blink,
+                           LedBrightnessPattern{},
+                           LedPattern{color, brightness, longBlinks, shortBlinks,
+                                      timeMs, priority, durationMs}};
+    }
+};
+
+/* One row of the state table. */
 struct NodeStateBlink
 {
     NodeState state;
@@ -32,9 +73,9 @@ constexpr NodeStateBlink kNodeStatePatterns[] = {
      NodePattern::blinkPattern(LedColor::Cyan, 5, 2, 2, 1000, LedColorPriority::Two, 1500),
      "ScanChannels"}
 };
-} // namespace
 
-const NodePattern *nodeStatePattern(NodeState state)
+/* Internal lookup: nullptr when the state has no row yet. */
+const NodePattern *patternFor(NodeState state)
 {
     for (const NodeStateBlink &row : kNodeStatePatterns)
     {
@@ -46,17 +87,31 @@ const NodePattern *nodeStatePattern(NodeState state)
 
     return nullptr;
 }
+} // namespace
 
-LedResult applyNodeStatePattern(NodeState state)
+NodeStateResult applyNodeStatePattern(NodeState state)
 {
-    const NodePattern *pattern = nodeStatePattern(state);
+    const NodePattern *pattern = patternFor(state);
     if (pattern == nullptr)
     {
-        return LedResult::NotReady;
+        return NodeStateResult::UnknownState;
     }
 
-    return (pattern->kind == NodePattern::Kind::Breath) ? led::apply(pattern->breath)
-                                                        : led::apply(pattern->blink);
+    const LedResult result = (pattern->kind == NodePattern::Kind::Breath)
+                                 ? led::apply(pattern->breath)
+                                 : led::apply(pattern->blink);
+
+    switch (result)
+    {
+    case LedResult::Ok:
+        return NodeStateResult::Ok;
+    case LedResult::NotReady:
+        return NodeStateResult::LedNotReady;
+    case LedResult::PriorityIgnored:
+        return NodeStateResult::PriorityIgnored;
+    default:
+        return NodeStateResult::Ok;
+    }
 }
 
 const char *nodeStateName(NodeState state)

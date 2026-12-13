@@ -48,18 +48,14 @@ namespace
      */
     void showState(NodeState state)
     {
-        const NodePattern *pattern = nodeStatePattern(state);
-        if (pattern == nullptr)
+        /* The pattern table lives in node_state_blink.cpp: callers only ask
+         * "show this state" and get a plain result back. */
+        const NodeStateResult result = applyNodeStatePattern(state);
+        if (result == NodeStateResult::UnknownState)
         {
             std::printf("[NODE] state %s has no pattern\n", nodeStateName(state));
-            return;
         }
-
-        /* A normal state may be a brightness breath or an interval blink. */
-        const LedResult res = (pattern->kind == NodePattern::Kind::Breath)
-                                  ? led::apply(pattern->breath)
-                                  : led::apply(pattern->blink);
-        if (res == LedResult::NotReady)
+        else if (result == NodeStateResult::LedNotReady)
         {
             std::printf("[NODE] state %s: LED not ready\n", nodeStateName(state));
         }
