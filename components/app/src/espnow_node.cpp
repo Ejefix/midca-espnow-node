@@ -41,7 +41,11 @@ namespace
         std::fflush(stdout);
     }
 
-    /* Show a normal state: brightness blink from node_state_blink.h. */
+    /*
+     * Show a normal state: brightness blink from node_state_blink.h.
+     * Safe to call on every poll iteration: led::apply() is idempotent and
+     * returns PriorityIgnored while a higher-priority pattern is showing.
+     */
     void showState(NodeState state)
     {
         const LedBrightnessPattern *pattern = nodeStatePattern(state);
@@ -51,9 +55,10 @@ namespace
             return;
         }
 
-        const LedResult res = led::apply(*pattern);
-        std::printf("[NODE] state %s: apply -> %s\n", nodeStateName(state),
-                    ledResultText(res));
+        if (led::apply(*pattern) == LedResult::NotReady)
+        {
+            std::printf("[NODE] state %s: LED not ready\n", nodeStateName(state));
+        }
     }
 
     /*
@@ -75,30 +80,6 @@ namespace
                     ledResultText(res));
     }
 } // namespace
-
-/* Change the normal state; re-applying the same state is a no-op.
- * This matters: led::apply() restarts the brightness phase, so calling it on
- * every poll iteration would freeze the LED on one brightness level. */
-void EspNowNode::setState(NodeState state)
-{
-    if (state == state_)
-    {
-        return;
-    }
-
-    const LedBrightnessPattern *pattern = nodeStatePattern(state);
-    if (pattern == nullptr)
-    {
-        return;
-    }
-
-    state_ = state;
-    stateUntil_ = (pattern->durationMs > 0)
-                      ? (static_cast<uint32_t>(xTaskGetTickCount()) + pdMS_TO_TICKS(pattern->durationMs))
-                      : 0;
-
-    showState(state);
-}
 
 /*
  * init — bring up every object of the node, in the order below.
@@ -169,7 +150,7 @@ AppResult EspNowNode::init(int core)
 
     // 6) Everything is up: normal operating state (green breathing).
     step("ready");
-    setState(NodeState::Ready);
+    showState(NodeState::Ready);
     std::printf("[NODE] ready on core %d (deviceId=%llu)\n", core,
                 static_cast<unsigned long long>(deviceId));
     return AppResult::Ok;
@@ -181,12 +162,9 @@ AppResult EspNowNode::init(int core)
  */
 void EspNowNode::begin()
 {
-    /* A temporary state (e.g. the whitelist confirmation) expired -> Ready. */
-    if ((stateUntil_ != 0) &&
-        (static_cast<int32_t>(static_cast<uint32_t>(xTaskGetTickCount()) - stateUntil_) >= 0))
-    {
-        setState(NodeState::Ready);
-    }
+    /* Idempotent: while a higher-priority state is showing this is ignored,
+     * after it expires Ready is applied again by itself. */
+    showState(NodeState::Ready);
 
     espnow::begin();
 
@@ -211,7 +189,7 @@ void EspNowNode::begin()
     case InputEvent::FiveClicks:
         /* Clear the whitelist and confirm it on the LED. */
         espnow::clearWhitelist();
-        setState(NodeState::WhitelistCleared);
+        showState(NodeState::WhitelistCleared);
         break;
 
     case InputEvent::LongPress:
@@ -225,7 +203,7 @@ void EspNowNode::begin()
         }
         else
         {
-            setState(NodeState::Registering);
+            showState(NodeState::Registering);
         }
         break;
     }

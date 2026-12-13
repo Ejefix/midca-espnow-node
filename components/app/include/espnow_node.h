@@ -1,9 +1,6 @@
 #pragma once
 
-#include <cstdint>
-
 #include "app_result.h"
-#include "node_state_blink.h"
 
 /*
  * EspNowNode — entry point of the ESP-NOW node firmware.
@@ -17,8 +14,10 @@
  *     const AppResult res = node.init(kNodeCore);   // bring-up, once
  *     for (;;) { node.begin(); vTaskDelay(...); }   // poll, forever
  *
- * Every failure is shown on the status LED with the code from
- * node_error_blink.h.
+ * Failure codes are shown on the status LED; see node_error_blink.h.
+ * Normal states are shown as a brightness blink; see node_state_blink.h.
+ * led::apply() is idempotent and honours priorities, so the node keeps no
+ * LED state of its own.
  */
 class EspNowNode
 {
@@ -43,15 +42,8 @@ public:
     AppResult init(int core);
 
     /*
-     * begin — one poll iteration: pump ESP-NOW and read the BOOT button.
-     * Call it in a loop; it never blocks.
+     * begin — one poll iteration: show the normal state, pump ESP-NOW and
+     * read the BOOT button. Never blocks.
      */
     void begin();
-
-private:
-    /* Change the normal state; re-applying the same state is a no-op. */
-    void setState(NodeState state);
-
-    NodeState state_{NodeState::Ready};
-    uint32_t stateUntil_{0}; // tick when a temporary state expires (0 = forever)
 };
