@@ -22,4 +22,6 @@ sdkconfig.defaults.bak-*
 tools/generate_device_signature.ps1
 
 # Ключи производителя (открытый нужен для сборки, в git не кладём).
-certs/
+
+# Ключи, сертификаты и бинарные подписи — нигде в git не пушим.
+*.pem
