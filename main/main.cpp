@@ -1,6 +1,6 @@
 #include <cstdio>
 
-#include "espnow_node.h"
+#include "espnow_node_api.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -16,7 +16,7 @@ namespace
 
 extern "C" void app_main(void)
 {
-    EspNowNode node;
+    espnowNodeAPI::EspNowNode node;
 
     const AppResult res = node.init(kNodeCore);
     if (res != AppResult::Ok)

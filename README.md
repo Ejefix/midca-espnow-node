@@ -24,7 +24,7 @@ Part of the [MIDCA](https://midca.by/en/) project — open components of the MID
 ESP_NOW_NODE/
 ├── CMakeLists.txt                  project
 ├── components/app/
-│   ├── include/espnow_node.h       entry point class (EspNowNode)
+│   ├── include/espnow_node_api.h       entry point class (espnowNodeAPI::EspNowNode)
 │   ├── include/app_result.h        AppResult enum
 │   ├── include/node_error_blink.h  errors -> LED patterns
 │   ├── include/node_state_blink.h  normal states -> LED patterns
@@ -37,10 +37,10 @@ ESP_NOW_NODE/
 
 ## Logic
 
-`EspNowNode` is the entry point of the node:
+`espnowNodeAPI::EspNowNode` is the entry point of the node:
 
 ```cpp
-EspNowNode node;
+espnowNodeAPI::EspNowNode node;
 node.init(kNodeCore);                 // bring-up, once
 for (;;) { node.begin(); vTaskDelay(10); }  // poll, forever
 ```

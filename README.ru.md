@@ -24,7 +24,7 @@
 ESP_NOW_NODE/
 ├── CMakeLists.txt                  проект
 ├── components/app/
-│   ├── include/espnow_node.h       класс точки входа (EspNowNode)
+│   ├── include/espnow_node_api.h       класс точки входа (espnowNodeAPI::EspNowNode)
 │   ├── include/app_result.h        enum AppResult
 │   ├── include/node_error_blink.h  ошибки -> образцы индикатора
 │   ├── include/node_state_blink.h  нормальные состояния -> образцы индикатора
@@ -37,10 +37,10 @@ ESP_NOW_NODE/
 
 ## Логика
 
-`EspNowNode` — точка входа узла:
+`espnowNodeAPI::EspNowNode` — точка входа узла:
 
 ```cpp
-EspNowNode node;
+espnowNodeAPI::EspNowNode node;
 node.init(kNodeCore);                 // подъём, один раз
 for (;;) { node.begin(); vTaskDelay(10); }  // опрос, вечно
 ```

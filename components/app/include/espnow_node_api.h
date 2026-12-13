@@ -10,7 +10,7 @@
  *
  * Public API:
  *
- *     EspNowNode node;
+ *     espnowNodeAPI::EspNowNode node;
  *     const AppResult res = node.init(kNodeCore);   // bring-up, once
  *     for (;;) { node.begin(); vTaskDelay(...); }   // poll, forever
  *
@@ -19,6 +19,9 @@
  * ledAPI::apply() is idempotent and honours priorities, so the node keeps no
  * LED state of its own.
  */
+namespace espnowNodeAPI
+{
+
 class EspNowNode
 {
 public:
@@ -47,3 +50,5 @@ public:
      */
     void begin();
 };
+
+} // namespace espnowNodeAPI

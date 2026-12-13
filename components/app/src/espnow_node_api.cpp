@@ -1,4 +1,4 @@
-#include "espnow_node.h"
+#include "espnow_node_api.h"
 
 #include <cstdio>
 
@@ -87,6 +87,9 @@ namespace
  * A failure stops the chain: the LED shows its blink code (from the table) and
  * the matching AppResult is returned.
  */
+namespace espnowNodeAPI
+{
+
 AppResult EspNowNode::init(int core)
 {
     if ((core != 0) && (core != 1))
@@ -212,3 +215,5 @@ void EspNowNode::begin()
         break;
     }
 }
+
+} // namespace espnowNodeAPI
