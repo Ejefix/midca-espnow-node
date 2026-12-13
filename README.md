@@ -9,11 +9,6 @@
 
 Part of the [MIDCA](https://midca.by/en/) project — open components of the MIDCA control system.
 
-Integration firmware for an ESP-NOW node. **ESP-NOW is the main function**; the
-BOOT button, the WS2812 status LED and the Ed25519 manufacturer check are
-auxiliary. All of them are the sibling components, pulled in by the IDF
-component manager (`main/idf_component.yml`), not copied.
-
 ## Components
 
 | Component | Role |
