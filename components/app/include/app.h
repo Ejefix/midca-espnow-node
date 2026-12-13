@@ -18,5 +18,5 @@ namespace app
      *
      * Returns false for an invalid core or if the task could not be created.
      */
-    bool start(int core = 0);
+    bool start(int core);
 } // namespace app
