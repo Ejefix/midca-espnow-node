@@ -24,9 +24,12 @@ namespace
 {
     constexpr int kLedGpio = 48;
 
-    /* Idle: steady dim green (priority One = the default level). */
-    constexpr LedPattern kIdle{
-        LedColor::Green, 5, 0, 0, 300, LedColorPriority::One, 0};
+    /*
+     * Idle: green, brightness blinks between 5 % and 15 % (never fully off).
+     * periodMs is the full cycle: 500 ms at 5 %, 500 ms at 15 %.
+     */
+    constexpr LedBrightnessPattern kIdle{
+        LedColor::Green, 5, 15, 1000, LedColorPriority::One, 0};
 
     /* Our deviceId: the MAC read as a little-endian uint64. */
     uint64_t ownDeviceId()
