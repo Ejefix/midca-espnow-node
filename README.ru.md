@@ -24,11 +24,11 @@
 ESP_NOW_NODE/
 ├── CMakeLists.txt                  проект
 ├── components/app/
-│   ├── include/espnow_node_api.h       класс точки входа (espnowNodeAPI::EspNowNode)
+│   ├── include/espnow_node_api.h       API точки входа (namespace espnowNodeAPI)
 │   ├── include/app_result.h        enum AppResult
 │   ├── include/node_error_blink.h  ошибки -> образцы индикатора
 │   ├── include/node_state_blink.h  нормальные состояния -> образцы индикатора
-│   └── src/espnow_node.cpp         реализация узла
+│   └── src/espnow_node_api.cpp     реализация узла (класс скрыт)
 ├── main/
 │   ├── main.cpp                    app_main: init() + цикл begin()
 │   └── idf_component.yml           тянет компоненты с GitHub
@@ -37,12 +37,12 @@ ESP_NOW_NODE/
 
 ## Логика
 
-`espnowNodeAPI::EspNowNode` — точка входа узла:
+Наружу узел — свободные функции в `namespace espnowNodeAPI`; класс
+реализации скрыт в `espnow_node_api.cpp`:
 
 ```cpp
-espnowNodeAPI::EspNowNode node;
-node.init(kNodeCore);                 // подъём, один раз
-for (;;) { node.begin(); vTaskDelay(10); }  // опрос, вечно
+const AppResult res = espnowNodeAPI::init(kNodeCore);   // подъём, один раз
+for (;;) { espnowNodeAPI::begin(); vTaskDelay(10); }    // опрос, вечно
 ```
 
 `init(core)` поднимает по порядку:

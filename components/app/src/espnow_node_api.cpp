@@ -23,6 +23,26 @@
 
 namespace
 {
+
+    /*
+     * EspNowNode — внутренняя реализация узла.
+     * Наружу (espnow_node_api.h) видны только функции init()/begin().
+     */
+    class EspNowNode
+    {
+    public:
+        EspNowNode() = default;
+        ~EspNowNode() = default;
+
+        EspNowNode(const EspNowNode &) = delete;
+        EspNowNode &operator=(const EspNowNode &) = delete;
+
+        AppResult init(int core);
+        void begin();
+    };
+
+    /* Единственный экземпляр узла, создаётся/пересоздаётся в espnowNodeAPI::init. */
+    EspNowNode *gNode = nullptr;
     constexpr int kLedGpio = 48;
 
     /* Our deviceId: the MAC read as a little-endian uint64. */
@@ -87,7 +107,7 @@ namespace
  * A failure stops the chain: the LED shows its blink code (from the table) and
  * the matching AppResult is returned.
  */
-namespace espnowNodeAPI
+namespace
 {
 
 AppResult EspNowNode::init(int core)
@@ -216,4 +236,28 @@ void EspNowNode::begin()
     }
 }
 
+} // namespace
+
+namespace espnowNodeAPI
+{
+AppResult init(int core)
+{
+    if (gNode != nullptr)
+    {
+        delete gNode; // остановит задачи и освободит ресурсы
+        gNode = nullptr;
+    }
+
+    gNode = new EspNowNode{};
+    return gNode->init(core);
+}
+
+void begin()
+{
+    if (gNode != nullptr)
+    {
+        gNode->begin();
+    }
+}
 } // namespace espnowNodeAPI
+

@@ -3,52 +3,33 @@
 #include "app_result.h"
 
 /*
- * EspNowNode — entry point of the ESP-NOW node firmware.
+ * espnow_node_api.h — public API of the ESP-NOW node (facade of the app
+ * component).
  *
- * A node is a whole device: ESP-NOW is the main function, the BOOT button and
- * the WS2812 status LED are auxiliary.
+ * Inside the component there is the EspNowNode class; outside only free
+ * functions in namespace espnowNodeAPI are visible. The node object itself is
+ * hidden in espnow_node_api.cpp, exactly like ledAPI hides the LED driver.
  *
- * Public API:
+ *     const AppResult res = espnowNodeAPI::init(kNodeCore); // bring-up, once
+ *     for (;;) { espnowNodeAPI::begin(); vTaskDelay(...); } // poll, forever
  *
- *     espnowNodeAPI::EspNowNode node;
- *     const AppResult res = node.init(kNodeCore);   // bring-up, once
- *     for (;;) { node.begin(); vTaskDelay(...); }   // poll, forever
- *
- * Failure codes are shown on the status LED; see node_error_blink.h.
- * Normal states are shown as a brightness blink; see node_state_blink.h.
- * ledAPI::apply() is idempotent and honours priorities, so the node keeps no
- * LED state of its own.
+ * A repeated init() recreates the node (like ledAPI::init() recreates the
+ * driver). Failure codes are shown on the status LED; see node_error_blink.h.
+ * Normal states use a brightness breath or an interval blink; see
+ * node_state_blink.h.
  */
 namespace espnowNodeAPI
 {
+/*
+ * init — bring up every object of the node on the given core (0 or 1).
+ *
+ * Order: status LED -> BOOT button -> manufacturer signature -> ESP-NOW
+ * -> normal state. A failure stops the chain, blinks its code and returns the
+ * matching result.
+ */
+AppResult init(int core);
 
-class EspNowNode
-{
-public:
-    EspNowNode() = default;
-
-    ~EspNowNode() = default;
-
-    EspNowNode(const EspNowNode &) = delete;
-    EspNowNode &operator=(const EspNowNode &) = delete;
-
-    /*
-     * init — bring up every object of the node on the given core (0 or 1).
-     *
-     * Order: status LED -> BOOT button -> manufacturer signature -> ESP-NOW
-     * -> normal state. A failure stops the chain, blinks its code and returns
-     * the matching result.
-     *
-     * Returns Ok on success, or: InvalidCore, LedInitFailed,
-     * ButtonInitFailed, SignatureFailed, EspNowInitFailed.
-     */
-    AppResult init(int core);
-
-    /*
-     * begin — one poll iteration: show the normal state, pump ESP-NOW and
-     * read the BOOT button. Never blocks.
-     */
-    void begin();
-};
-
+/* begin — one poll iteration: show the normal state, pump ESP-NOW and read
+ * the BOOT button. Never blocks. */
+void begin();
 } // namespace espnowNodeAPI

@@ -6,7 +6,8 @@
 #include "freertos/task.h"
 
 /*
- * Entry point: the node is one object. The only knob is the core it runs on.
+ * Entry point: the node is one object behind the espnowNodeAPI facade.
+ * The only knob is the core it runs on.
  */
 namespace
 {
@@ -16,9 +17,7 @@ namespace
 
 extern "C" void app_main(void)
 {
-    espnowNodeAPI::EspNowNode node;
-
-    const AppResult res = node.init(kNodeCore);
+    const AppResult res = espnowNodeAPI::init(kNodeCore);
     if (res != AppResult::Ok)
     {
         std::printf("[NODE] init failed: %s\n", appResultText(res));
@@ -31,7 +30,7 @@ extern "C" void app_main(void)
 
     for (;;)
     {
-        node.begin();
+        espnowNodeAPI::begin();
         vTaskDelay(pdMS_TO_TICKS(kPollMs));
     }
 }
