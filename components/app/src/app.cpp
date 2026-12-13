@@ -35,9 +35,10 @@ namespace
             return false;
         }
 
-        if (!espnow::init(gCore))
+        const EspNowInitResult net = espnow::init(gCore);
+        if (net != EspNowInitResult::Ok)
         {
-            std::printf("[APP] ESP-NOW init failed\n");
+            std::printf("[APP] ESP-NOW init failed: %s\n", espNowInitResultText(net));
             return false;
         }
 
