@@ -32,6 +32,28 @@ namespace
         esp_read_mac(reinterpret_cast<uint8_t *>(&mac), ESP_MAC_WIFI_STA);
         return mac;
     }
+
+    /* Show a normal state: brightness blink from node_state_blink.h. */
+    void showState(NodeState state)
+    {
+        if (const LedBrightnessPattern *pattern = nodeStatePattern(state))
+        {
+            led::apply(*pattern);
+        }
+    }
+
+    /*
+     * Show an error code: red interval blink from node_error_blink.h.
+     * Ok has no code (LedColor::Off) and is skipped on purpose — it is not a
+     * failure and must not turn the LED off.
+     */
+    void showError(const LedPattern &pattern)
+    {
+        if (pattern.color != LedColor::Off)
+        {
+            led::apply(pattern);
+        }
+    }
 } // namespace
 
 /*
@@ -61,7 +83,7 @@ AppResult EspNowNode::init(int core)
     if (btnRes != ButtonInitResult::Ok)
     {
         std::printf("[ALERT NODE] button: %s\n", buttonInitResultText(btnRes));
-        led::apply(nodeBlinkFor(btnRes));
+        showError(nodeBlinkFor(btnRes));
         return AppResult::ButtonInitFailed;
     }
 
@@ -71,7 +93,7 @@ AppResult EspNowNode::init(int core)
     if (sigRes != Ed25519Result::Ok)
     {
         std::printf("[ALERT NODE] signature: %s\n", ed25519ResultText(sigRes));
-        led::apply(nodeBlinkFor(sigRes));
+        showError(nodeBlinkFor(sigRes));
         return AppResult::SignatureFailed;
     }
 
@@ -82,7 +104,7 @@ AppResult EspNowNode::init(int core)
     {
         std::printf("[ALERT NODE] signature does not match this board (deviceId=%llu)\n",
                     static_cast<unsigned long long>(deviceId));
-        led::apply(nodeBlinkFor(verRes));
+        showError(nodeBlinkFor(verRes));
         return AppResult::SignatureFailed;
     }
 
@@ -91,15 +113,12 @@ AppResult EspNowNode::init(int core)
     if (netRes != EspNowInitResult::Ok)
     {
         std::printf("[ALERT NODE] ESP-NOW: %s\n", espNowInitResultText(netRes));
-        led::apply(nodeBlinkFor(netRes));
+        showError(nodeBlinkFor(netRes));
         return AppResult::EspNowInitFailed;
     }
 
     // 6) Everything is up: normal operating state (green breathing).
-    if (const LedBrightnessPattern *normal = nodeStatePattern(NodeState::Ready))
-    {
-        led::apply(*normal);
-    }
+    showState(NodeState::Ready);
     std::printf("[NODE] ready on core %d (deviceId=%llu)\n", core,
                 static_cast<unsigned long long>(deviceId));
     return AppResult::Ok;
