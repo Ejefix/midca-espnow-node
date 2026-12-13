@@ -175,7 +175,8 @@ void EspNowNode::begin()
         break;
 
     case InputEvent::TwoClicks:
-        /* not wired yet */
+        espnow::scanChannels();
+        showState(NodeState::ScanChannels);
         break;
 
     case InputEvent::ThreeClicks:
@@ -183,7 +184,6 @@ void EspNowNode::begin()
         break;
 
     case InputEvent::FourClicks:
-        /* not wired yet */
         break;
 
     case InputEvent::FiveClicks:

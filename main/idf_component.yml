@@ -1,0 +1,25 @@
+# Components are pulled from GitHub by the IDF component manager.
+# Nothing here points at a local directory: a fresh clone of this project
+# downloads the components by itself.
+dependencies:
+  idf: ">=6.0"
+
+  ed25519:
+    git: https://github.com/Ejefix/ed25519-esp32.git
+    path: components/ed25519
+    version: "main"
+
+  espnow:
+    git: https://github.com/Ejefix/midca-espnow.git
+    path: components/espnow
+    version: "main"
+
+  led:
+    git: https://github.com/Ejefix/midca-led-indicator.git
+    path: components/led
+    version: "main"
+
+  button:
+    git: https://github.com/Ejefix/midca-boot-button.git
+    path: components/button
+    version: "main"

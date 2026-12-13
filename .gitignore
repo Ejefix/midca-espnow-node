@@ -20,3 +20,6 @@ sdkconfig.defaults.bak-*
 
 # Локальный авто-скрипт подписи — в репозиторий не кладём.
 tools/generate_device_signature.ps1
+
+# Ключи производителя (открытый нужен для сборки, в git не кладём).
+certs/

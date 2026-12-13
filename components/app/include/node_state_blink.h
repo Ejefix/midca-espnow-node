@@ -25,7 +25,8 @@ enum class NodeState : uint8_t
 {
     Ready = 0,
     Registering,
-    WhitelistCleared
+    WhitelistCleared,
+    ScanChannels
 };
 
 struct NodeStateBlink
@@ -41,16 +42,17 @@ constexpr NodeStateBlink kNodeStatePatterns[] = {
     {NodeState::Ready,
      LedBrightnessPattern{LedColor::Green, 5, 15, 1000, LedColorPriority::One, 0},
      "Ready"},
-
     // The registration window is open.
     {NodeState::Registering,
-     LedBrightnessPattern{LedColor::Orange, 10, 50, 600, LedColorPriority::Two, 0},
+     LedBrightnessPattern{LedColor::Orange, 10, 50, 600, LedColorPriority::Two, 1000 * 60 * 3},
      "Registering"},
-
     // Confirmation after the whitelist is cleared, then back to Ready.
     {NodeState::WhitelistCleared,
      LedBrightnessPattern{LedColor::Blue, 5, 40, 200, LedColorPriority::Two, 1000},
      "WhitelistCleared"},
+    {NodeState::Ready,
+     LedBrightnessPattern{LedColor::Cyan, 5, 15, 1000, LedColorPriority::Two, 1500},
+     "ScanChannels"}
 };
 
 /*
