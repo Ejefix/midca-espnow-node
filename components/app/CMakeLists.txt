@@ -1,7 +1,8 @@
 idf_component_register(
-    SRCS "src/app.cpp"
+    SRCS "src/espnow_node.cpp"
     INCLUDE_DIRS "include"
     PRIV_REQUIRES
+        ed25519
         espnow
         led
         button

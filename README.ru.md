@@ -24,20 +24,21 @@
 ESP_NOW_NODE/
 ├── CMakeLists.txt                  проект + EXTRA_COMPONENT_DIRS
 ├── components/app/
-│   ├── include/app.h               C++-фасад (namespace app)
-│   └── src/app.cpp                 интеграционный слой
-├── main/                           точка входа (app::init + app::loop)
+│   ├── include/espnow_node.h       класс точки входа (EspNowNode)
+│   ├── include/app_result.h        enum AppResult
+│   └── src/espnow_node.cpp         реализация узла
+├── main/                           app_main: EspNowNode node; node.start()
 ├── sdkconfig.defaults
 └── .vscode/settings.json
 ```
 
 ## Логика
 
-`app::start(core)` создаёт задачу узла, закреплённую за указанным ядром. Задача:
+`EspNowNode::start()` создаёт задачу узла, закреплённую за указанным ядром. Задача:
 
 1. индикатор на GPIO48 (создаётся на том же ядре);
 2. кнопка BOOT на GPIO0;
-3. самопроверка подписи по MAC платы — при несовпадении печатает `[ALERT]`
+3. самопроверка подписи по MAC платы — при несовпадении печатает `[ALERT NODE]`
    и показывает красный аварийный индикатор;
 4. поднять ESP-NOW (его задачи наследуют текущее ядро через `xPortGetCoreID()`);
 5. статус ожидания: ровный тускло-зелёный.
@@ -58,7 +59,7 @@ ESP_NOW_NODE/
 constexpr int kNodeCore = 0; // 0 или 1
 ```
 
-`app::start(core)` принимает только 0 или 1. LED создаётся с этим ядром явно;
+`EspNowNode::start()` принимает только 0 или 1. LED создаётся с этим ядром явно;
 ESP-NOW создаёт свои задачи на текущем ядре, поэтому наследует ядро узла сам.
 
 ## Сборка
@@ -100,7 +101,7 @@ idf.py -C D:\MIDCA_IDF\ESP_NOW_NODE -p COMx flash monitor
 
 Скрипт пишет `Ed25519/components/ed25519/include/device_signature.h` — тот самый
 компонент, который этот проект использует через `EXTRA_COMPONENT_DIRS`.
-`deviceId` из строки `[ALERT]` можно передать как есть, либо использовать MAC
+`deviceId` из строки `[ALERT NODE]` можно передать как есть, либо использовать MAC
 (`d8:85:ac:cb:22:04`).
 
 Сам ключ подписи (`certs/mfr_sk.pem`) лежит в `Ed25519/certs/` и в git не

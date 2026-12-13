@@ -24,20 +24,21 @@ auxiliary. All of them are the sibling components, reused in place via
 ESP_NOW_NODE/
 ├── CMakeLists.txt                  project + EXTRA_COMPONENT_DIRS
 ├── components/app/
-│   ├── include/app.h               C++ facade (namespace app)
-│   └── src/app.cpp                 integration layer
-├── main/                           entry point (app::init + app::loop)
+│   ├── include/espnow_node.h       entry point class (EspNowNode)
+│   ├── include/app_result.h        AppResult enum
+│   └── src/espnow_node.cpp         the node implementation
+├── main/                           app_main: EspNowNode node; node.start()
 ├── sdkconfig.defaults
 └── .vscode/settings.json
 ```
 
 ## Logic
 
-`app::start(core)` creates the node task pinned to the given core. The task:
+`EspNowNode::start()` creates the node task pinned to the given core. The task:
 
 1. LED on GPIO48 (created on the same core);
 2. BOOT button on GPIO0;
-3. Ed25519 self-check of this board's MAC — on mismatch it prints `[ALERT]`
+3. Ed25519 self-check of this board's MAC — on mismatch it prints `[ALERT NODE]`
    and shows a red alert LED;
 4. ESP-NOW up (its tasks inherit the current core via `xPortGetCoreID()`);
 5. idle status: steady dim green.
@@ -58,7 +59,7 @@ set in `main/main.cpp`:
 constexpr int kNodeCore = 0; // 0 or 1
 ```
 
-`app::start(core)` rejects anything but 0 or 1. The LED is created with the
+`EspNowNode::start()` rejects anything but 0 or 1. The LED is created with the
 same core explicitly; ESP-NOW creates its tasks on the current core, so it
 inherits the node core automatically.
 
@@ -101,7 +102,7 @@ idf.py -C D:\MIDCA_IDF\ESP_NOW_NODE -p COMx flash monitor
 
 The script writes `Ed25519/components/ed25519/include/device_signature.h` — the
 same component this project uses via `EXTRA_COMPONENT_DIRS`. The `deviceId`
-from the `[ALERT]` line can be passed as is, or use the MAC form
+from the `[ALERT NODE]` line can be passed as is, or use the MAC form
 (`d8:85:ac:cb:22:04`).
 
 The signing key itself (`certs/mfr_sk.pem`) lives in `Ed25519/certs/` and is

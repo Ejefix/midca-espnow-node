@@ -1,36 +1,29 @@
 #include <cstdio>
 
-#include "app.h"
+#include "espnow_node.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
 /*
- * Entry point of the ESP-NOW node firmware.
- *
- * The whole node runs in the app task; here we only choose the core and start
- * it. Change kNodeCore to move everything (app loop, LED, ESP-NOW tasks) to
- * core 0 or core 1.
+ * Entry point: the node is one object. The only knob is the core it runs on.
  */
-
 namespace
 {
-    constexpr int kNodeCore = 0; // 0 or 1
-}
+    constexpr int kNodeCore = 0;
+} // namespace
 
 extern "C" void app_main(void)
 {
-    const AppResult res = app::start(kNodeCore);
+    EspNowNode node{kNodeCore};
+
+    const AppResult res = node.start();
     if (res != AppResult::Ok)
     {
         std::printf("[NODE] start failed: %s\n", appResultText(res));
-        for (;;)
-        {
-            vTaskDelay(pdMS_TO_TICKS(1000));
-        }
     }
 
-    // The node runs in its own task; the main task can just idle.
+    /* The node lives in its own task; the main task only idles. */
     for (;;)
     {
         vTaskDelay(pdMS_TO_TICKS(1000));
