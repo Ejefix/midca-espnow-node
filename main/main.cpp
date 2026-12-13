@@ -15,15 +15,15 @@ namespace
 
 extern "C" void app_main(void)
 {
-    EspNowNode node{kNodeCore};
+    EspNowNode node;
 
-    const AppResult res = node.start();
+    const AppResult res = node.init(kNodeCore);
     if (res != AppResult::Ok)
     {
-        std::printf("[NODE] start failed: %s\n", appResultText(res));
+        std::printf("[NODE] init failed: %s\n", appResultText(res));
     }
 
-    /* The node lives in its own task; the main task only idles. */
+    /* Nothing else yet: init only. */
     for (;;)
     {
         vTaskDelay(pdMS_TO_TICKS(1000));

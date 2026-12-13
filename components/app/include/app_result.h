@@ -12,6 +12,7 @@ enum class AppResult : uint8_t
     InvalidCore,       // core is not 0 or 1
     LedInitFailed,     // the status LED did not come up
     ButtonInitFailed,  // the BOOT button did not come up
+    SignatureFailed,   // the manufacturer signature is missing or wrong
     EspNowInitFailed,  // ESP-NOW did not come up
     TaskCreateFailed   // the node task could not be created
 };
@@ -29,6 +30,8 @@ inline const char *appResultText(AppResult result)
         return "LedInitFailed";
     case AppResult::ButtonInitFailed:
         return "ButtonInitFailed";
+    case AppResult::SignatureFailed:
+        return "SignatureFailed";
     case AppResult::EspNowInitFailed:
         return "EspNowInitFailed";
     case AppResult::TaskCreateFailed:

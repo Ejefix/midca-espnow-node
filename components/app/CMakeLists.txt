@@ -1,11 +1,12 @@
 idf_component_register(
     SRCS "src/espnow_node.cpp"
     INCLUDE_DIRS "include"
-    PRIV_REQUIRES
-        ed25519
-        espnow
+    REQUIRES
         led
         button
+        espnow
+        ed25519
+    PRIV_REQUIRES
         esp_hw_support
         freertos
 )
