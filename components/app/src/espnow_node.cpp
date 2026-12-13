@@ -2,11 +2,11 @@
 
 #include <cstdio>
 
-#include "button.h"
-#include "ed25519.h"
+#include "button_api.h"
+#include "ed25519_api.h"
 #include "esp_mac.h"
-#include "espnow.h"
-#include "led.h"
+#include "espnow_api.h"
+#include "led_api.h"
 #include "node_error_blink.h"
 #include "node_state_blink.h"
 
@@ -43,7 +43,7 @@ namespace
 
     /*
      * Show a normal state: brightness blink from node_state_blink.h.
-     * Safe to call on every poll iteration: led::apply() is idempotent and
+     * Safe to call on every poll iteration: ledAPI::apply() is idempotent and
      * returns PriorityIgnored while a higher-priority pattern is showing.
      */
     void showState(NodeState state)
@@ -73,7 +73,7 @@ namespace
             return;
         }
 
-        const LedResult res = led::apply(pattern);
+        const LedResult res = ledAPI::apply(pattern);
         std::printf("[NODE] error %u long + %u short: apply -> %s\n",
                     static_cast<unsigned>(pattern.longBlinks),
                     static_cast<unsigned>(pattern.shortBlinks),
@@ -97,7 +97,7 @@ AppResult EspNowNode::init(int core)
 
     // 1) Status LED. If it does not come up there is nothing to blink on.
     step("LED");
-    const LedInitResult ledRes = led::init(kLedGpio, core);
+    const LedInitResult ledRes = ledAPI::init(kLedGpio, core);
     if (ledRes != LedInitResult::Ok)
     {
         std::printf("[ALERT NODE] LED: %s\n", ledInitResultText(ledRes));
@@ -106,7 +106,7 @@ AppResult EspNowNode::init(int core)
 
     // 2) BOOT button.
     step("button");
-    const ButtonInitResult btnRes = button::init();
+    const ButtonInitResult btnRes = buttonAPI::init();
     if (btnRes != ButtonInitResult::Ok)
     {
         std::printf("[ALERT NODE] button: %s\n", buttonInitResultText(btnRes));
@@ -116,8 +116,8 @@ AppResult EspNowNode::init(int core)
 
     // 3) Manufacturer signature baked into this firmware.
     step("signature read");
-    uint8_t signature[ed25519::kSignatureSize]{};
-    const Ed25519Result sigRes = ed25519::signature(signature);
+    uint8_t signature[ed25519API::kSignatureSize]{};
+    const Ed25519Result sigRes = ed25519API::signature(signature);
     if (sigRes != Ed25519Result::Ok)
     {
         std::printf("[ALERT NODE] signature: %s\n", ed25519ResultText(sigRes));
@@ -128,7 +128,7 @@ AppResult EspNowNode::init(int core)
     // 4) The signature must belong to THIS board.
     step("signature verify");
     const uint64_t deviceId = ownDeviceId();
-    const Ed25519Result verRes = ed25519::verify(deviceId, signature);
+    const Ed25519Result verRes = ed25519API::verify(deviceId, signature);
     if (verRes != Ed25519Result::Ok)
     {
         std::printf("[ALERT NODE] signature does not match this board (deviceId=%llu)\n",
@@ -140,7 +140,7 @@ AppResult EspNowNode::init(int core)
     // 5) ESP-NOW.
     step("ESP-NOW");
 
-    const EspNowInitResult netRes = espnow::init(core);
+    const EspNowInitResult netRes = espnowAPI::init(core);
     if (netRes != EspNowInitResult::Ok)
     {
         std::printf("[ALERT NODE] ESP-NOW: %s\n", espNowInitResultText(netRes));
@@ -166,16 +166,16 @@ void EspNowNode::begin()
      * after it expires Ready is applied again by itself. */
     showState(NodeState::Ready);
 
-    espnow::begin();
+    espnowAPI::begin();
 
-    switch (button::event())
+    switch (buttonAPI::event())
     {
     case InputEvent::OneClick:
         /* not wired yet */
         break;
 
     case InputEvent::TwoClicks:
-        espnow::scanChannels();
+        espnowAPI::scanChannels();
         showState(NodeState::ScanChannels);
         break;
 
@@ -188,14 +188,14 @@ void EspNowNode::begin()
 
     case InputEvent::FiveClicks:
         /* Clear the whitelist and confirm it on the LED. */
-        espnow::clearWhitelist();
+        espnowAPI::clearWhitelist();
         showState(NodeState::WhitelistCleared);
         break;
 
     case InputEvent::LongPress:
     {
         /* Open the registration window. */
-        const EspNowInitResult netRes = espnow::registerESP();
+        const EspNowInitResult netRes = espnowAPI::registerESP();
         if (netRes != EspNowInitResult::Ok)
         {
             std::printf("[ALERT NODE] register: %s\n", espNowInitResultText(netRes));

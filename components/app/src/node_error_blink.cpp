@@ -79,7 +79,7 @@ constexpr NodeErrorBlink<LedInitResult> kLedErrorBlinks[] = {
      NodeErrorGroup::Led, 4, "LedInitResult::CoreError"},
 };
 
-/* Runtime failures of led::apply() — a separate enum, so a separate table. */
+/* Runtime failures of ledAPI::apply() — a separate enum, so a separate table. */
 constexpr NodeErrorBlink<LedResult> kLedApplyErrorBlinks[] = {
     {LedResult::NotReady,
      NodeErrorGroup::Led, 5, "LedResult::NotReady"},

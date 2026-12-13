@@ -1,6 +1,6 @@
 #include "node_state_blink.h"
 
-#include "led.h" // LedPattern, LedBrightnessPattern, LedColor, LedColorPriority, led::apply
+#include "led_api.h" // LedPattern, LedBrightnessPattern, LedColor, LedColorPriority, ledAPI::apply
 
 namespace
 {
@@ -98,8 +98,8 @@ NodeStateResult applyNodeStatePattern(NodeState state)
     }
 
     const LedResult result = (pattern->kind == NodePattern::Kind::Breath)
-                                 ? led::apply(pattern->breath)
-                                 : led::apply(pattern->blink);
+                                 ? ledAPI::apply(pattern->breath)
+                                 : ledAPI::apply(pattern->blink);
 
     switch (result)
     {

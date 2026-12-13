@@ -1,10 +1,10 @@
 #pragma once
 
 #include "app_result.h"
-#include "button.h"
-#include "ed25519.h"
-#include "espnow.h"
-#include "led.h" // LedPattern, LedInitResult, LedResult
+#include "button_api.h"
+#include "ed25519_api.h"
+#include "espnow_api.h"
+#include "led_api.h" // LedPattern, LedInitResult, LedResult
 
 /*
  * node_error_blink.h — every error of the MIDCA component family that the node

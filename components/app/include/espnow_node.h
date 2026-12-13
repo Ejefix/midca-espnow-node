@@ -16,7 +16,7 @@
  *
  * Failure codes are shown on the status LED; see node_error_blink.h.
  * Normal states are shown as a brightness blink; see node_state_blink.h.
- * led::apply() is idempotent and honours priorities, so the node keeps no
+ * ledAPI::apply() is idempotent and honours priorities, so the node keeps no
  * LED state of its own.
  */
 class EspNowNode
