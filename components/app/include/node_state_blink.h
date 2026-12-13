@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "led_result.h" // LedResult
+#include "node_state_result.h"
 
 /*
  * node_state_blink.h — normal operating states of the node and how they look.
@@ -31,35 +31,8 @@ enum class NodeState : uint8_t
     ScanChannels
 };
 
-/* Result of showing a normal state on the LED. */
-enum class NodeStateResult : uint8_t
-{
-    Ok = 0,
-    UnknownState, // no table row for this state (new enum value not added yet)
-    LedNotReady,  // LED driver is not initialised
-    PriorityIgnored // a higher-priority pattern is showing right now
-};
-
 /* Apply the pattern of a normal state to the LED. */
 NodeStateResult applyNodeStatePattern(NodeState state);
 
 /* Name of the state, for logs. */
 const char *nodeStateName(NodeState state);
-
-/* Error text for logs. */
-inline const char *nodeStateResultText(NodeStateResult result)
-{
-    switch (result)
-    {
-    case NodeStateResult::Ok:
-        return "Ok";
-    case NodeStateResult::UnknownState:
-        return "UnknownState";
-    case NodeStateResult::LedNotReady:
-        return "LedNotReady";
-    case NodeStateResult::PriorityIgnored:
-        return "PriorityIgnored";
-    default:
-        return "Unknown";
-    }
-}
