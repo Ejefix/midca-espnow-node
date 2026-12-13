@@ -11,8 +11,8 @@ Part of the [MIDCA](https://midca.by/en/) project — open components of the MID
 
 Integration firmware for an ESP-NOW node. **ESP-NOW is the main function**; the
 BOOT button, the WS2812 status LED and the Ed25519 manufacturer check are
-auxiliary. All of them are the sibling components, reused in place via
-`EXTRA_COMPONENT_DIRS` (no copies).
+auxiliary. All of them are the sibling components, pulled in by the IDF
+component manager (`main/idf_component.yml`), not copied.
 
 ## Components
 
@@ -27,58 +27,64 @@ auxiliary. All of them are the sibling components, reused in place via
 
 ```
 ESP_NOW_NODE/
-├── CMakeLists.txt                  project + EXTRA_COMPONENT_DIRS
+├── CMakeLists.txt                  project
 ├── components/app/
 │   ├── include/espnow_node.h       entry point class (EspNowNode)
 │   ├── include/app_result.h        AppResult enum
+│   ├── include/node_error_blink.h  errors -> LED patterns
+│   ├── include/node_state_blink.h  normal states -> LED patterns
 │   └── src/espnow_node.cpp         the node implementation
-├── main/                           app_main: EspNowNode node; node.start()
-├── sdkconfig.defaults
-└── .vscode/settings.json
+├── main/
+│   ├── main.cpp                    app_main: init() + begin() loop
+│   ├── idf_component.yml           pulls the components from GitHub
+│   └── idf_component.local.yml     local development (override_path)
+└── sdkconfig.defaults
 ```
 
 ## Logic
 
-`EspNowNode::start()` creates the node task pinned to the given core. The task:
+`EspNowNode` is the entry point of the node:
 
-1. LED on GPIO48 (created on the same core);
+```cpp
+EspNowNode node;
+node.init(kNodeCore);                 // bring-up, once
+for (;;) { node.begin(); vTaskDelay(10); }  // poll, forever
+```
+
+`init(core)` brings up, in order:
+
+1. status LED on GPIO48;
 2. BOOT button on GPIO0;
-3. Ed25519 self-check of this board's MAC — on mismatch it prints `[ALERT NODE]`
-   and shows a red alert LED;
-4. ESP-NOW up (its tasks inherit the current core via `xPortGetCoreID()`);
-5. idle status: steady dim green.
+3. Ed25519 self-check of this board's MAC — on mismatch it prints
+   `[ALERT NODE]` and blinks a red error code on the LED;
+4. ESP-NOW up;
+5. normal state: dim green.
 
-Then it loops forever:
-- processes ESP-NOW frames;
-- button events:
-  - **1 click** — open the registration window (blue);
-  - **3 clicks** — clear the whitelist (red blinks);
-  - **long press** — logged.
+`begin()` polls forever: it shows the normal state (idempotently), processes
+ESP-NOW frames and reads the BOOT button:
+
+- **long press** — open the registration window (`Registering`);
+- **five clicks** — clear the whitelist (`WhitelistCleared`).
+
+Failures blink a red error code; normal states blink by brightness. See
+`node_error_blink.h` and `node_state_blink.h`.
 
 ## Core
 
-Everything (the app task, the LED task, the ESP-NOW tasks) runs on one core,
-set in `main/main.cpp`:
+Everything (the app, the LED task, the ESP-NOW tasks) runs on one core, set in
+`main/main.cpp`:
 
 ```cpp
 constexpr int kNodeCore = 0; // 0 or 1
 ```
 
-`EspNowNode::start()` rejects anything but 0 or 1. The LED is created with the
-same core explicitly; ESP-NOW creates its tasks on the current core, so it
-inherits the node core automatically.
+At startup the firmware logs `ready on core N`.
 
 ## Build
 
-The sibling component projects must be present (the paths are absolute in
-`CMakeLists.txt`):
-
-```
-D:/MIDCA_IDF/Ed25519
-D:/MIDCA_IDF/ESP_NOW
-D:/MIDCA_IDF/LED
-D:/MIDCA_IDF/BUTTON
-```
+On a fresh clone the component manager downloads the components from GitHub.
+For local development they are taken from disk via `override_path`
+(`main/idf_component.local.yml`):
 
 ```powershell
 idf.py set-target esp32s3
@@ -97,25 +103,20 @@ The firmware runs only on the board it was signed for. If the log shows
 the embedded signature is for another board — re-sign this one:
 
 ```powershell
-# The signer lives in the Ed25519 project (the component owner).
+# Manual: the signer lives in the Ed25519 project (the component owner).
 D:\MIDCA_IDF\Ed25519\tools\sign_mac.ps1 -Mac <MAC or deviceId>
+
+# Or automatic: find the connected board and sign it.
+D:\MIDCA_IDF\Ed25519\tools\generate_device_signature.ps1
 
 # Rebuild and flash.
 idf.py -C D:\MIDCA_IDF\ESP_NOW_NODE build
 idf.py -C D:\MIDCA_IDF\ESP_NOW_NODE -p COMx flash monitor
 ```
 
-The script writes `Ed25519/components/ed25519/include/device_signature.h` — the
-same component this project uses via `EXTRA_COMPONENT_DIRS`. The `deviceId`
-from the `[ALERT NODE]` line can be passed as is, or use the MAC form
-(`d8:85:ac:cb:22:04`).
-
-The signing key itself (`certs/mfr_sk.pem`) lives in `Ed25519/certs/` and is
-never committed.
-
-> Note: locally there is also an optional `tools/generate_device_signature.ps1`
-> that signs the connected board automatically before the build. It is **not**
-> part of the repository.
+The keys and the per-board signature live in the `ed25519` component's `certs/`
+folder; only the README and the `device_signature.h.example` template are
+committed. The signing key `mfr_sk.pem` is never committed.
 
 ## License
 

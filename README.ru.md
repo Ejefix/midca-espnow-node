@@ -11,8 +11,8 @@
 
 Интеграционная прошивка узла ESP-NOW. **Главное — ESP-NOW**; кнопка BOOT,
 статусный WS2812-индикатор и проверка подписи Ed25519 — вспомогательные.
-Всё это — соседние компоненты, подключённые на месте через
-`EXTRA_COMPONENT_DIRS` (без копирования).
+Всё это — соседние компоненты, которые подтягиваются менеджером компонентов
+(`main/idf_component.yml`), а не копируются.
 
 ## Компоненты
 
@@ -27,33 +27,47 @@
 
 ```
 ESP_NOW_NODE/
-├── CMakeLists.txt                  проект + EXTRA_COMPONENT_DIRS
+├── CMakeLists.txt                  проект
 ├── components/app/
 │   ├── include/espnow_node.h       класс точки входа (EspNowNode)
 │   ├── include/app_result.h        enum AppResult
+│   ├── include/node_error_blink.h  ошибки -> образцы индикатора
+│   ├── include/node_state_blink.h  нормальные состояния -> образцы индикатора
 │   └── src/espnow_node.cpp         реализация узла
-├── main/                           app_main: EspNowNode node; node.start()
-├── sdkconfig.defaults
-└── .vscode/settings.json
+├── main/
+│   ├── main.cpp                    app_main: init() + цикл begin()
+│   ├── idf_component.yml           тянет компоненты с GitHub
+│   └── idf_component.local.yml     локальная разработка (override_path)
+└── sdkconfig.defaults
 ```
 
 ## Логика
 
-`EspNowNode::start()` создаёт задачу узла, закреплённую за указанным ядром. Задача:
+`EspNowNode` — точка входа узла:
 
-1. индикатор на GPIO48 (создаётся на том же ядре);
-2. кнопка BOOT на GPIO0;
-3. самопроверка подписи по MAC платы — при несовпадении печатает `[ALERT NODE]`
-   и показывает красный аварийный индикатор;
-4. поднять ESP-NOW (его задачи наследуют текущее ядро через `xPortGetCoreID()`);
-5. статус ожидания: ровный тускло-зелёный.
+```cpp
+EspNowNode node;
+node.init(kNodeCore);                 // подъём, один раз
+for (;;) { node.begin(); vTaskDelay(10); }  // опрос, вечно
+```
 
-Дальше она вечно в цикле:
-- разбирает кадры ESP-NOW;
-- события кнопки:
-  - **1 клик** — открыть окно регистрации (синий);
-  - **3 клика** — стереть белый список (красные вспышки);
-  - **удержание** — пишется в лог.
+`init(core)` поднимает по порядку:
+
+1. статусный индикатор на GPIO48;
+2. кнопку BOOT на GPIO0;
+3. самопроверку подписи по MAC платы — при несовпадении печатает
+   `[ALERT NODE]` и мигает красным кодом ошибки;
+4. ESP-NOW;
+5. нормальное состояние: тускло-зелёный.
+
+`begin()` опрашивает вечно: показывает нормальное состояние (идемпотентно),
+разбирает кадры ESP-NOW и читает кнопку BOOT:
+
+- **удержание** — открыть окно регистрации (`Registering`);
+- **пять кликов** — стереть белый список (`WhitelistCleared`).
+
+Ошибки мигают красным кодом, нормальные состояния — яркостью. См.
+`node_error_blink.h` и `node_state_blink.h`.
 
 ## Ядро
 
@@ -64,20 +78,13 @@ ESP_NOW_NODE/
 constexpr int kNodeCore = 0; // 0 или 1
 ```
 
-`EspNowNode::start()` принимает только 0 или 1. LED создаётся с этим ядром явно;
-ESP-NOW создаёт свои задачи на текущем ядре, поэтому наследует ядро узла сам.
+При старте прошивка печатает `ready on core N`.
 
 ## Сборка
 
-Соседние проекты компонентов должны присутствовать (пути в `CMakeLists.txt`
-абсолютные):
-
-```
-D:/MIDCA_IDF/Ed25519
-D:/MIDCA_IDF/ESP_NOW
-D:/MIDCA_IDF/LED
-D:/MIDCA_IDF/BUTTON
-```
+В свежем клоне менеджер компонентов скачивает компоненты с GitHub. Для
+локальной разработки они берутся с диска через `override_path`
+(`main/idf_component.local.yml`):
 
 ```powershell
 idf.py set-target esp32s3
@@ -96,25 +103,20 @@ idf.py -p COMx flash monitor
 значит вшита подпись другой платы — переподпишите эту:
 
 ```powershell
-# Скрипт подписи лежит в проекте Ed25519 (владелец компонента).
+# Вручную: скрипт подписи лежит в проекте Ed25519 (владелец компонента).
 D:\MIDCA_IDF\Ed25519\tools\sign_mac.ps1 -Mac <MAC или deviceId>
+
+# Или автоматически: найти подключённую плату и подписать.
+D:\MIDCA_IDF\Ed25519\tools\generate_device_signature.ps1
 
 # Пересобрать и прошить.
 idf.py -C D:\MIDCA_IDF\ESP_NOW_NODE build
 idf.py -C D:\MIDCA_IDF\ESP_NOW_NODE -p COMx flash monitor
 ```
 
-Скрипт пишет `Ed25519/components/ed25519/include/device_signature.h` — тот самый
-компонент, который этот проект использует через `EXTRA_COMPONENT_DIRS`.
-`deviceId` из строки `[ALERT NODE]` можно передать как есть, либо использовать MAC
-(`d8:85:ac:cb:22:04`).
-
-Сам ключ подписи (`certs/mfr_sk.pem`) лежит в `Ed25519/certs/` и в git не
-попадает.
-
-> Примечание: локально есть ещё необязательный
-> `tools/generate_device_signature.ps1`, который подписывает подключённую плату
-> автоматически перед сборкой. В репозиторий он **не** входит.
+Ключи и подпись платы лежат в папке `certs/` компонента `ed25519`; в git попадают
+только README и шаблон `device_signature.h.example`. Ключ подписи `mfr_sk.pem`
+в git не попадает никогда.
 
 ## Лицензия
 
