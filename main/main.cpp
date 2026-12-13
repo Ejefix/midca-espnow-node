@@ -1,3 +1,5 @@
+#include <cstdio>
+
 #include "app.h"
 
 #include "freertos/FreeRTOS.h"
@@ -18,8 +20,10 @@ namespace
 
 extern "C" void app_main(void)
 {
-    if (!app::start(kNodeCore))
+    const AppResult res = app::start(kNodeCore);
+    if (res != AppResult::Ok)
     {
+        std::printf("[APP] start failed: %s\n", appResultText(res));
         for (;;)
         {
             vTaskDelay(pdMS_TO_TICKS(1000));

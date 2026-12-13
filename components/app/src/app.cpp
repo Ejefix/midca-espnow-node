@@ -1,14 +1,17 @@
 #include "app.h"
 
 #include <cstdio>
+
 #include "button.h"
 #include "espnow.h"
 #include "led.h"
 
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
 /*
- * Integration layer: ESP-NOW is the main function; the button, the status LED
- * and the Ed25519 manufacturer check are auxiliary. Everything runs on the
- * core passed to app::start().
+ * Integration layer: ESP-NOW is the main function; the button and the status
+ * LED are auxiliary. Everything runs on the core passed to app::start().
  */
 
 namespace
@@ -18,31 +21,38 @@ namespace
     constexpr uint32_t kAppStack = 8192;
     constexpr UBaseType_t kAppPriority = 5;
 
-    // The core the node task runs on; ESP-NOW inherits it via xPortGetCoreID().
+    // Idle: steady dim green (priority One = the default level).
+    constexpr LedPattern kIdle{
+        LedColor::Green, 5, 0, 0, 300, LedColorPriority::One, 0};
+
+    // The core the node task runs on; ESP-NOW inherits it.
     int gCore = 0;
 
-    bool init()
+    AppResult init()
     {
         if (led::init(kLedGpio, gCore) != LedInitResult::Ok)
         {
             std::printf("[APP] LED init failed\n");
-            return false;
+            return AppResult::LedInitFailed;
         }
 
-        if (!button::init())
+        const ButtonInitResult btn = button::init();
+        if (btn != ButtonInitResult::Ok)
         {
-            std::printf("[APP] button init failed\n");
-            return false;
+            std::printf("[APP] button init failed: %s\n", buttonInitResultText(btn));
+            return AppResult::ButtonInitFailed;
         }
 
         const EspNowInitResult net = espnow::init(gCore);
         if (net != EspNowInitResult::Ok)
         {
             std::printf("[APP] ESP-NOW init failed: %s\n", espNowInitResultText(net));
-            return false;
+            return AppResult::EspNowInitFailed;
         }
 
-        return true;
+        led::apply(kIdle);
+        std::printf("[APP] ready on core %d\n", gCore);
+        return AppResult::Ok;
     }
 
     void loop()
@@ -52,9 +62,9 @@ namespace
 
     void appTask(void *)
     {
-        if (!init())
+        if (init() != AppResult::Ok)
         {
-            // Not authorized or a peripheral failed: keep the alert LED on.
+            // A peripheral failed: keep the alert state and stop.
             for (;;)
             {
                 vTaskDelay(pdMS_TO_TICKS(1000));
@@ -73,12 +83,12 @@ namespace
 
 namespace app
 {
-    bool start(int core)
+    AppResult start(int core)
     {
         if ((core != 0) && (core != 1))
         {
             std::printf("[APP] invalid core %d (expected 0 or 1)\n", core);
-            return false;
+            return AppResult::InvalidCore;
         }
 
         gCore = core;
@@ -87,10 +97,10 @@ namespace app
                                     nullptr, core) != pdPASS)
         {
             std::printf("[APP] failed to create the app task\n");
-            return false;
+            return AppResult::TaskCreateFailed;
         }
 
         std::printf("[APP] starting on core %d\n", core);
-        return true;
+        return AppResult::Ok;
     }
 } // namespace app
