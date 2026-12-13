@@ -23,7 +23,7 @@ extern "C" void app_main(void)
     const AppResult res = app::start(kNodeCore);
     if (res != AppResult::Ok)
     {
-        std::printf("[APP] start failed: %s\n", appResultText(res));
+        std::printf("[NODE] start failed: %s\n", appResultText(res));
         for (;;)
         {
             vTaskDelay(pdMS_TO_TICKS(1000));

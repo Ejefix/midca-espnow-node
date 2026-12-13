@@ -32,26 +32,26 @@ namespace
     {
         if (led::init(kLedGpio, gCore) != LedInitResult::Ok)
         {
-            std::printf("[APP] LED init failed\n");
+            std::printf("[NODE] LED init failed\n");
             return AppResult::LedInitFailed;
         }
 
         const ButtonInitResult btn = button::init();
         if (btn != ButtonInitResult::Ok)
         {
-            std::printf("[APP] button init failed: %s\n", buttonInitResultText(btn));
+            std::printf("[NODE] button init failed: %s\n", buttonInitResultText(btn));
             return AppResult::ButtonInitFailed;
         }
 
         const EspNowInitResult net = espnow::init(gCore);
         if (net != EspNowInitResult::Ok)
         {
-            std::printf("[APP] ESP-NOW init failed: %s\n", espNowInitResultText(net));
+            std::printf("[NODE] ESP-NOW init failed: %s\n", espNowInitResultText(net));
             return AppResult::EspNowInitFailed;
         }
 
         led::apply(kIdle);
-        std::printf("[APP] ready on core %d\n", gCore);
+        std::printf("[NODE] ready on core %d\n", gCore);
         return AppResult::Ok;
     }
 
@@ -87,7 +87,7 @@ namespace app
     {
         if ((core != 0) && (core != 1))
         {
-            std::printf("[APP] invalid core %d (expected 0 or 1)\n", core);
+            std::printf("[NODE] invalid core %d (expected 0 or 1)\n", core);
             return AppResult::InvalidCore;
         }
 
@@ -96,11 +96,11 @@ namespace app
         if (xTaskCreatePinnedToCore(appTask, "app", kAppStack, nullptr, kAppPriority,
                                     nullptr, core) != pdPASS)
         {
-            std::printf("[APP] failed to create the app task\n");
+            std::printf("[NODE] failed to create the app task\n");
             return AppResult::TaskCreateFailed;
         }
 
-        std::printf("[APP] starting on core %d\n", core);
+        std::printf("[NODE] starting on core %d\n", core);
         return AppResult::Ok;
     }
 } // namespace app
