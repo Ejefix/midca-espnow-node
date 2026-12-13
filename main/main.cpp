@@ -11,6 +11,7 @@
 namespace
 {
     constexpr int kNodeCore = 0;
+    constexpr uint32_t kPollMs = 10;
 } // namespace
 
 extern "C" void app_main(void)
@@ -21,11 +22,16 @@ extern "C" void app_main(void)
     if (res != AppResult::Ok)
     {
         std::printf("[NODE] init failed: %s\n", appResultText(res));
+
+        for (;;)
+        {
+            vTaskDelay(pdMS_TO_TICKS(1000));
+        }
     }
 
-    /* Nothing else yet: init only. */
     for (;;)
     {
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        node.begin();
+        vTaskDelay(pdMS_TO_TICKS(kPollMs));
     }
 }

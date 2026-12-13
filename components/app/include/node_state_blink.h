@@ -49,7 +49,7 @@ constexpr NodeStateBlink kNodeStatePatterns[] = {
 
     // Confirmation after the whitelist is cleared, then back to Ready.
     {NodeState::WhitelistCleared,
-     LedBrightnessPattern{LedColor::Blue, 5, 60, 200, LedColorPriority::Two, 1000},
+     LedBrightnessPattern{LedColor::Blue, 5, 40, 200, LedColorPriority::Two, 1000},
      "WhitelistCleared"},
 };
 

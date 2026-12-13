@@ -76,6 +76,30 @@ namespace
     }
 } // namespace
 
+/* Change the normal state; re-applying the same state is a no-op.
+ * This matters: led::apply() restarts the brightness phase, so calling it on
+ * every poll iteration would freeze the LED on one brightness level. */
+void EspNowNode::setState(NodeState state)
+{
+    if (state == state_)
+    {
+        return;
+    }
+
+    const LedBrightnessPattern *pattern = nodeStatePattern(state);
+    if (pattern == nullptr)
+    {
+        return;
+    }
+
+    state_ = state;
+    stateUntil_ = (pattern->durationMs > 0)
+                      ? (static_cast<uint32_t>(xTaskGetTickCount()) + pdMS_TO_TICKS(pattern->durationMs))
+                      : 0;
+
+    showState(state);
+}
+
 /*
  * init — bring up every object of the node, in the order below.
  *
@@ -135,7 +159,6 @@ AppResult EspNowNode::init(int core)
     // 5) ESP-NOW.
     step("ESP-NOW");
 
-
     const EspNowInitResult netRes = espnow::init(core);
     if (netRes != EspNowInitResult::Ok)
     {
@@ -146,8 +169,68 @@ AppResult EspNowNode::init(int core)
 
     // 6) Everything is up: normal operating state (green breathing).
     step("ready");
-    showState(NodeState::Ready);
+    setState(NodeState::Ready);
     std::printf("[NODE] ready on core %d (deviceId=%llu)\n", core,
                 static_cast<unsigned long long>(deviceId));
     return AppResult::Ok;
+}
+
+/*
+ * begin — one poll iteration. Never blocks, so it is safe to call from the
+ * main loop: pump the ESP-NOW dispatcher, then read the button.
+ */
+void EspNowNode::begin()
+{
+    /* A temporary state (e.g. the whitelist confirmation) expired -> Ready. */
+    if ((stateUntil_ != 0) &&
+        (static_cast<int32_t>(static_cast<uint32_t>(xTaskGetTickCount()) - stateUntil_) >= 0))
+    {
+        setState(NodeState::Ready);
+    }
+
+    espnow::begin();
+
+    switch (button::event())
+    {
+    case InputEvent::OneClick:
+        /* not wired yet */
+        break;
+
+    case InputEvent::TwoClicks:
+        /* not wired yet */
+        break;
+
+    case InputEvent::ThreeClicks:
+        /* not wired yet */
+        break;
+
+    case InputEvent::FourClicks:
+        /* not wired yet */
+        break;
+
+    case InputEvent::FiveClicks:
+        /* Clear the whitelist and confirm it on the LED. */
+        espnow::clearWhitelist();
+        setState(NodeState::WhitelistCleared);
+        break;
+
+    case InputEvent::LongPress:
+    {
+        /* Open the registration window. */
+        const EspNowInitResult netRes = espnow::registerESP();
+        if (netRes != EspNowInitResult::Ok)
+        {
+            std::printf("[ALERT NODE] register: %s\n", espNowInitResultText(netRes));
+            showError(nodeBlinkFor(netRes));
+        }
+        else
+        {
+            setState(NodeState::Registering);
+        }
+        break;
+    }
+
+    default:
+        break;
+    }
 }
