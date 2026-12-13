@@ -33,6 +33,14 @@ namespace
         return mac;
     }
 
+    /* Step marker: printed and flushed before each bring-up operation, so a
+     * hang is always visible as "the last line printed". */
+    void step(const char *what)
+    {
+        std::printf("[NODE] init: %s\n", what);
+        std::fflush(stdout);
+    }
+
     /* Show a normal state: brightness blink from node_state_blink.h. */
     void showState(NodeState state)
     {
@@ -83,6 +91,7 @@ AppResult EspNowNode::init(int core)
     }
 
     // 1) Status LED. If it does not come up there is nothing to blink on.
+    step("LED");
     const LedInitResult ledRes = led::init(kLedGpio, core);
     if (ledRes != LedInitResult::Ok)
     {
@@ -91,6 +100,7 @@ AppResult EspNowNode::init(int core)
     }
 
     // 2) BOOT button.
+    step("button");
     const ButtonInitResult btnRes = button::init();
     if (btnRes != ButtonInitResult::Ok)
     {
@@ -100,6 +110,7 @@ AppResult EspNowNode::init(int core)
     }
 
     // 3) Manufacturer signature baked into this firmware.
+    step("signature read");
     uint8_t signature[ed25519::kSignatureSize]{};
     const Ed25519Result sigRes = ed25519::signature(signature);
     if (sigRes != Ed25519Result::Ok)
@@ -110,6 +121,7 @@ AppResult EspNowNode::init(int core)
     }
 
     // 4) The signature must belong to THIS board.
+    step("signature verify");
     const uint64_t deviceId = ownDeviceId();
     const Ed25519Result verRes = ed25519::verify(deviceId, signature);
     if (verRes != Ed25519Result::Ok)
@@ -121,6 +133,7 @@ AppResult EspNowNode::init(int core)
     }
 
     // 5) ESP-NOW.
+    step("ESP-NOW");
     const EspNowInitResult netRes = espnow::init(core);
     if (netRes != EspNowInitResult::Ok)
     {
@@ -130,6 +143,7 @@ AppResult EspNowNode::init(int core)
     }
 
     // 6) Everything is up: normal operating state (green breathing).
+    step("ready");
     showState(NodeState::Ready);
     std::printf("[NODE] ready on core %d (deviceId=%llu)\n", core,
                 static_cast<unsigned long long>(deviceId));
