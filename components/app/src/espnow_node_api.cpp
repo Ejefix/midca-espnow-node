@@ -1,6 +1,7 @@
 #include "espnow_node_api.h"
 
 #include <cstdio>
+#include <cstdlib>
 
 #include "button_api.h"
 #include "ed25519_api.h"
@@ -44,6 +45,25 @@ namespace
     /* Единственный экземпляр узла, создаётся/пересоздаётся в espnowNodeAPI::init. */
     EspNowNode *gNode = nullptr;
     constexpr int kLedGpio = 48;
+
+    /*
+     * Программная ошибка: API вызван до init(). Такого билда быть не должно,
+     * поэтому не возвращаем «ошибку», а останавливаем прошивку.
+     */
+    [[noreturn]] void fatalNotInitialized(const char *function)
+    {
+        std::printf("[NODE] FATAL: %s() called before espnowNodeAPI::init()\n", function);
+        std::fflush(stdout);
+        std::abort();
+    }
+
+    void requireInitialized(const char *function)
+    {
+        if (gNode == nullptr)
+        {
+            fatalNotInitialized(function);
+        }
+    }
 
     /* Our deviceId: the MAC read as a little-endian uint64. */
     uint64_t ownDeviceId()
@@ -249,18 +269,23 @@ AppResult init(int core)
     }
 
     gNode = new EspNowNode{};
-    return gNode->init(core);
-}
 
-AppResult begin()
-{
-    if (gNode == nullptr)
+    const AppResult result = gNode->init(core);
+    if (result != AppResult::Ok)
     {
-        return AppResult::NotInitialized;
+        // Неудачный init не должен оставлять «полуживой» объект: следующий
+        // вызов API обязан упасть, а не работать с мусором.
+        delete gNode;
+        gNode = nullptr;
     }
 
+    return result;
+}
+
+void begin()
+{
+    requireInitialized("espnowNodeAPI::begin");
     gNode->begin();
-    return AppResult::Ok;
 }
 } // namespace espnowNodeAPI
 

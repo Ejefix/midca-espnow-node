@@ -17,6 +17,10 @@
  * driver). Failure codes are shown on the status LED; see node_error_blink.h.
  * Normal states use a brightness breath or an interval blink; see
  * node_state_blink.h.
+ *
+ * Precondition: begin() may only be called after init() returned Ok. Calling
+ * it before init() is a programming error and stops the firmware with a message
+ * in the log instead of silently doing nothing.
  */
 namespace espnowNodeAPI
 {
@@ -31,5 +35,5 @@ AppResult init(int core);
 
 /* begin — one poll iteration: show the normal state, pump ESP-NOW and read
  * the BOOT button. Never blocks. */
-AppResult begin();
+void begin();
 } // namespace espnowNodeAPI
