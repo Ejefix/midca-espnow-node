@@ -36,10 +36,16 @@ namespace
     /* Show a normal state: brightness blink from node_state_blink.h. */
     void showState(NodeState state)
     {
-        if (const LedBrightnessPattern *pattern = nodeStatePattern(state))
+        const LedBrightnessPattern *pattern = nodeStatePattern(state);
+        if (pattern == nullptr)
         {
-            led::apply(*pattern);
+            std::printf("[NODE] state %s has no pattern\n", nodeStateName(state));
+            return;
         }
+
+        const LedResult res = led::apply(*pattern);
+        std::printf("[NODE] state %s: apply -> %s\n", nodeStateName(state),
+                    ledResultText(res));
     }
 
     /*
@@ -49,10 +55,16 @@ namespace
      */
     void showError(const LedPattern &pattern)
     {
-        if (pattern.color != LedColor::Off)
+        if (pattern.color == LedColor::Off)
         {
-            led::apply(pattern);
+            return;
         }
+
+        const LedResult res = led::apply(pattern);
+        std::printf("[NODE] error %u long + %u short: apply -> %s\n",
+                    static_cast<unsigned>(pattern.longBlinks),
+                    static_cast<unsigned>(pattern.shortBlinks),
+                    ledResultText(res));
     }
 } // namespace
 

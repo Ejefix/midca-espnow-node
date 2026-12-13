@@ -44,12 +44,12 @@ constexpr NodeStateBlink kNodeStatePatterns[] = {
 
     // The registration window is open.
     {NodeState::Registering,
-     LedBrightnessPattern{LedColor::Blue, 10, 50, 600, LedColorPriority::Two, 0},
+     LedBrightnessPattern{LedColor::Orange, 10, 50, 600, LedColorPriority::Two, 0},
      "Registering"},
 
     // Confirmation after the whitelist is cleared, then back to Ready.
     {NodeState::WhitelistCleared,
-     LedBrightnessPattern{LedColor::Red, 5, 60, 400, LedColorPriority::Two, 2000},
+     LedBrightnessPattern{LedColor::Blue, 5, 60, 200, LedColorPriority::Two, 1000},
      "WhitelistCleared"},
 };
 
@@ -69,4 +69,18 @@ inline const LedBrightnessPattern *nodeStatePattern(NodeState state)
     }
 
     return nullptr;
+}
+
+/* Name of the state, for logs. */
+inline const char *nodeStateName(NodeState state)
+{
+    for (const NodeStateBlink &row : kNodeStatePatterns)
+    {
+        if (row.state == state)
+        {
+            return row.name;
+        }
+    }
+
+    return "Unknown";
 }

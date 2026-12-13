@@ -6,35 +6,30 @@
  * EspNowNode — entry point of the ESP-NOW node firmware.
  *
  * A node is a whole device: ESP-NOW is the main function, the BOOT button and
- * the WS2812 status LED are auxiliary.
+ * the WS2812 status LED are auxiliary. Everything runs in one task pinned to
+ * the core given to the constructor.
  *
- * Public API (for now — bring-up only):
+ * The consumer only needs this class:
  *
- *     EspNowNode node;
- *     const AppResult res = node.init(kNodeCore);
+ *     EspNowNode node(kNodeCore);
+ *     const AppResult res = node.start();
  *
- * Every failure is also shown on the status LED with the code from
- * node_error_blink.h.
+ * The internals (the task, the bring-up order, the LED patterns) are private.
  */
 class EspNowNode
 {
 public:
-    EspNowNode() = default;
+    /* core — 0 or 1, passed explicitly. */
+    explicit EspNowNode()= default;
 
     ~EspNowNode() = default;
 
     EspNowNode(const EspNowNode &) = delete;
     EspNowNode &operator=(const EspNowNode &) = delete;
 
-    /*
-     * init — bring up every object of the node on the given core (0 or 1).
-     *
-     * Order: status LED -> BOOT button -> manufacturer signature -> ESP-NOW
-     * -> idle pattern. A failure stops the chain, blinks its code and returns
-     * the matching result.
-     *
-     * Returns Ok on success, or: InvalidCore, LedInitFailed,
-     * ButtonInitFailed, SignatureFailed, EspNowInitFailed.
-     */
+    
     AppResult init(int core);
+
+private:
+    
 };
