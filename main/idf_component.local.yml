@@ -1,0 +1,40 @@
+# LOCAL DEVELOPMENT: use the components from the sibling projects on disk
+# instead of downloading them from GitHub.
+#
+# The component manager reads main/idf_component.yml. To switch to local
+# components, copy this file over it:
+#
+#   copy main\idf_component.local.yml main\idf_component.yml
+#
+# Back to GitHub:
+#
+#   git checkout -- main\idf_component.yml
+#
+# The paths are relative to this file (main/) and assume the sibling projects
+# live next to this one:
+#
+#   <parent>/Ed25519/components/ed25519
+#   <parent>/ESP_NOW/components/espnow
+#   <parent>/LED/components/led
+#   <parent>/BUTTON/components/button
+#
+# override_path makes the manager use that directory directly: no download, no
+# integrity check, and the local edits are picked up immediately.
+dependencies:
+  idf: ">=6.0"
+
+  ed25519:
+    version: "*"
+    override_path: "../../Ed25519/components/ed25519"
+
+  espnow:
+    version: "*"
+    override_path: "../../ESP_NOW/components/espnow"
+
+  led:
+    version: "*"
+    override_path: "../../LED/components/led"
+
+  button:
+    version: "*"
+    override_path: "../../BUTTON/components/button"
