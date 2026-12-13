@@ -103,20 +103,22 @@ The firmware runs only on the board it was signed for. If the log shows
 the embedded signature is for another board — re-sign this one:
 
 ```powershell
-# Manual: the signer lives in the Ed25519 project (the component owner).
-D:\MIDCA_IDF\Ed25519\tools\sign_mac.ps1 -Mac <MAC or deviceId>
+# manual: from the ed25519 project (the signer is not part of this repo)
+.\tools\sign_mac.ps1 -Mac <MAC or deviceId>
 
-# Or automatic: find the connected board and sign it.
-D:\MIDCA_IDF\Ed25519\tools\generate_device_signature.ps1
+# or automatic: find the connected board and sign it
+.\tools\generate_device_signature.ps1
 
-# Rebuild and flash.
-idf.py -C D:\MIDCA_IDF\ESP_NOW_NODE build
-idf.py -C D:\MIDCA_IDF\ESP_NOW_NODE -p COMx flash monitor
+# then rebuild and flash this project
+idf.py build
+idf.py -p COMx flash monitor
 ```
 
-The keys and the per-board signature live in the `ed25519` component's `certs/`
-folder; only the README and the `device_signature.h.example` template are
-committed. The signing key `mfr_sk.pem` is never committed.
+If the `ed25519` component was downloaded by the manager (`managed_components/`),
+pass `-OutDir managed_components/ed25519/certs`. The keys and the per-board
+signature live in the `ed25519` component's `certs/` folder; only the README and
+the `device_signature.h.example` template are committed. The signing key
+`mfr_sk.pem` is never committed.
 
 ## License
 

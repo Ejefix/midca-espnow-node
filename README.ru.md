@@ -103,20 +103,21 @@ idf.py -p COMx flash monitor
 значит вшита подпись другой платы — переподпишите эту:
 
 ```powershell
-# Вручную: скрипт подписи лежит в проекте Ed25519 (владелец компонента).
-D:\MIDCA_IDF\Ed25519\tools\sign_mac.ps1 -Mac <MAC или deviceId>
+# вручную: из каталога проекта ed25519 (инструмент подписи в этот репозиторий не входит)
+.\tools\sign_mac.ps1 -Mac <MAC или deviceId>
 
-# Или автоматически: найти подключённую плату и подписать.
-D:\MIDCA_IDF\Ed25519\tools\generate_device_signature.ps1
+# или автоматически: найти подключённую плату и подписать
+.\tools\generate_device_signature.ps1
 
-# Пересобрать и прошить.
-idf.py -C D:\MIDCA_IDF\ESP_NOW_NODE build
-idf.py -C D:\MIDCA_IDF\ESP_NOW_NODE -p COMx flash monitor
+# затем пересобрать и прошить этот проект
+idf.py build
+idf.py -p COMx flash monitor
 ```
 
-Ключи и подпись платы лежат в папке `certs/` компонента `ed25519`; в git попадают
-только README и шаблон `device_signature.h.example`. Ключ подписи `mfr_sk.pem`
-в git не попадает никогда.
+Если компонент `ed25519` скачан менеджером в `managed_components/`, укажите
+`-OutDir managed_components/ed25519/certs`. Ключи и подпись платы лежат в папке
+`certs/` компонента `ed25519`; в git попадают только README и шаблон
+`device_signature.h.example`. Ключ подписи `mfr_sk.pem` в git не попадает никогда.
 
 ## Лицензия
 
