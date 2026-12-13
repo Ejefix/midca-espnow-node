@@ -29,6 +29,10 @@
  *   6 long  — VOICE (reserved, the node has no voice component)
  *
  * The tables are the single source of truth: the code below only reads them.
+ *
+ * Normal states are NOT errors and are deliberately not in these tables:
+ *   green, brightness 5 %..15 % — the node is up and running normally
+ *   (see EspNowNode). Only failures are listed here.
  */
 
 enum class NodeErrorGroup : uint8_t

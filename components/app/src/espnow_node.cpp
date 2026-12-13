@@ -8,6 +8,7 @@
 #include "espnow.h"
 #include "led.h"
 #include "node_error_blink.h"
+#include "node_state_blink.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -23,13 +24,6 @@
 namespace
 {
     constexpr int kLedGpio = 48;
-
-    /*
-     * Idle: green, brightness blinks between 5 % and 15 % (never fully off).
-     * periodMs is the full cycle: 500 ms at 5 %, 500 ms at 15 %.
-     */
-    constexpr LedBrightnessPattern kIdle{
-        LedColor::Green, 5, 15, 1000, LedColorPriority::One, 0};
 
     /* Our deviceId: the MAC read as a little-endian uint64. */
     uint64_t ownDeviceId()
@@ -101,8 +95,11 @@ AppResult EspNowNode::init(int core)
         return AppResult::EspNowInitFailed;
     }
 
-    // 6) Everything is up: idle pattern.
-    led::apply(kIdle);
+    // 6) Everything is up: normal operating state (green breathing).
+    if (const LedBrightnessPattern *normal = nodeStatePattern(NodeState::Ready))
+    {
+        led::apply(*normal);
+    }
     std::printf("[NODE] ready on core %d (deviceId=%llu)\n", core,
                 static_cast<unsigned long long>(deviceId));
     return AppResult::Ok;
