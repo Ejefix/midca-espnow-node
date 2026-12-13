@@ -1,7 +1,7 @@
 idf_component_register(
     SRCS "src/app.cpp"
     INCLUDE_DIRS "include"
-    REQUIRES
+    PRIV_REQUIRES
         ed25519
         espnow
         led
