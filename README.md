@@ -13,10 +13,10 @@ Part of the [MIDCA](https://midca.by/en/) project — open components of the MID
 
 | Component | Role |
 |---|---|
-| `ed25519` | manufacturer signature verification (the board must be signed) |
-| `espnow` | ESP-NOW link + manager (registration, whitelist, channel scan) |
-| `led` | WS2812 status indicator |
-| `button` | BOOT button (clicks 1..5, long press) |
+| [ed25519](https://github.com/Ejefix/ed25519-esp32) | manufacturer signature verification (the board must be signed) |
+| [espnow](https://github.com/Ejefix/midca-espnow) | ESP-NOW link + manager (registration, whitelist, channel scan) |
+| [led](https://github.com/Ejefix/midca-led-indicator) | WS2812 status indicator |
+| [button](https://github.com/Ejefix/midca-boot-button) | BOOT button (clicks 1..5, long press) |
 
 ## Layout
 
