@@ -48,14 +48,18 @@ namespace
      */
     void showState(NodeState state)
     {
-        const LedBrightnessPattern *pattern = nodeStatePattern(state);
+        const NodePattern *pattern = nodeStatePattern(state);
         if (pattern == nullptr)
         {
             std::printf("[NODE] state %s has no pattern\n", nodeStateName(state));
             return;
         }
 
-        if (led::apply(*pattern) == LedResult::NotReady)
+        /* A normal state may be a brightness breath or an interval blink. */
+        const LedResult res = (pattern->kind == NodePattern::Kind::Breath)
+                                  ? led::apply(pattern->breath)
+                                  : led::apply(pattern->blink);
+        if (res == LedResult::NotReady)
         {
             std::printf("[NODE] state %s: LED not ready\n", nodeStateName(state));
         }

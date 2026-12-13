@@ -1,8 +1,9 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 
-#include "led.h" // LedBrightnessPattern, LedColor, LedColorPriority
+#include "led.h" // LedBrightnessPattern, LedPattern, LedColor, LedColorPriority, LedResult
 
 /*
  * node_state_blink.h — normal operating states of the node and how they look.
@@ -10,17 +11,24 @@
  * These are NOT errors. Failures live in node_error_blink.h: always red and
  * always an interval code (N long + M short blinks).
  *
- * Normal states use a BRIGHTNESS blink instead: the LED changes brightness but
- * never goes fully off. One glance tells "alive" from "fault".
+ * A normal state may use EITHER kind of pattern:
+ *   - breath: the LED changes brightness but never goes fully off
+ *             (one glance tells "alive" from "fault");
+ *   - blink:  the LED flashes on/off in a series (long/short blinks).
  *
- *   Ready             green  5 %..15 %, 1.0 s cycle — up and idle
- *   Registering       blue  10 %..50 %, 0.6 s cycle — registration window open
- *   WhitelistCleared  red    5 %..60 %, 0.4 s cycle — confirmation, 2 s
+ * NodePattern keeps both variants in one row, so a state table can mix them
+ * without duplicating the table or the lookup code.
  *
- * periodMs is the full cycle (half of it per brightness level), durationMs == 0
- * means "keep until replaced".
+ *   Ready             green   5..15 %, 1.0 s cycle    — up and idle (breath)
+ *   Registering       orange 10..50 %, 0.6 s cycle    — window open (breath)
+ *   WhitelistCleared  blue    5 %, 5 long blinks      — confirmation (blink)
+ *   ScanChannels      cyan    5 %, 2+2 blinks         — channel scan (blink)
+ *
+ * For breath: periodMs is the full cycle (half per brightness level),
+ *             durationMs == 0 means "keep until replaced".
+ * For blink:  timeMs is the long-on time (short = timeMs / 3),
+ *             durationMs == 0 means "keep until replaced".
  */
-
 enum class NodeState : uint8_t
 {
     Ready = 0,
@@ -29,10 +37,49 @@ enum class NodeState : uint8_t
     ScanChannels
 };
 
+/*
+ * NodePattern — a normal-state pattern: either brightness breathing or
+ * on/off blinking. Exactly one of `breath` / `blink` is meaningful, chosen
+ * by `kind`; use the breathPattern()/blinkPattern() helpers to build rows.
+ */
+struct NodePattern
+{
+    enum class Kind : uint8_t
+    {
+        Breath = 0,
+        Blink
+    };
+
+    Kind kind{Kind::Breath};
+    LedBrightnessPattern breath{};
+    LedPattern blink{};
+
+    static constexpr NodePattern breathPattern(LedColor color, uint8_t brightnessLow,
+                                               uint8_t brightnessHigh, uint32_t periodMs,
+                                               LedColorPriority priority, uint32_t durationMs)
+    {
+        return NodePattern{Kind::Breath,
+                           LedBrightnessPattern{color, brightnessLow, brightnessHigh,
+                                                periodMs, priority, durationMs},
+                           LedPattern{}};
+    }
+
+    static constexpr NodePattern blinkPattern(LedColor color, uint8_t brightness,
+                                              uint8_t longBlinks, uint8_t shortBlinks,
+                                              uint32_t timeMs, LedColorPriority priority,
+                                              uint32_t durationMs)
+    {
+        return NodePattern{Kind::Blink,
+                           LedBrightnessPattern{},
+                           LedPattern{color, brightness, longBlinks, shortBlinks,
+                                      timeMs, priority, durationMs}};
+    }
+};
+
 struct NodeStateBlink
 {
     NodeState state;
-    LedBrightnessPattern pattern;
+    NodePattern pattern;
     const char *name;
 };
 
@@ -40,18 +87,19 @@ struct NodeStateBlink
 constexpr NodeStateBlink kNodeStatePatterns[] = {
     // Up and idle: soft green breathing.
     {NodeState::Ready,
-     LedBrightnessPattern{LedColor::Green, 5, 15, 1000, LedColorPriority::One, 0},
+     NodePattern::breathPattern(LedColor::Green, 5, 15, 1000, LedColorPriority::One, 0),
      "Ready"},
     // The registration window is open.
     {NodeState::Registering,
-     LedBrightnessPattern{LedColor::Orange, 10, 50, 600, LedColorPriority::Two, 1000 * 60 * 3},
+     NodePattern::breathPattern(LedColor::Orange, 10, 50, 600, LedColorPriority::Two, 1000 * 60 * 3),
      "Registering"},
     // Confirmation after the whitelist is cleared, then back to Ready.
     {NodeState::WhitelistCleared,
-     LedBrightnessPattern{LedColor::Blue, 5, 40, 200, LedColorPriority::Two, 1000},
+     NodePattern::blinkPattern(LedColor::Blue, 5, 5, 0, 300, LedColorPriority::Two, 1000),
      "WhitelistCleared"},
-    {NodeState::Ready,
-     LedBrightnessPattern{LedColor::Cyan, 5, 15, 1000, LedColorPriority::Two, 1500},
+    // Looking for the peer over the channels.
+    {NodeState::ScanChannels,
+     NodePattern::blinkPattern(LedColor::Cyan, 5, 2, 2, 1000, LedColorPriority::Two, 1500),
      "ScanChannels"}
 };
 
@@ -60,7 +108,7 @@ constexpr NodeStateBlink kNodeStatePatterns[] = {
  * Every state has a row, so the result is never nullptr in practice; the check
  * is kept so a new enum value cannot crash the firmware.
  */
-inline const LedBrightnessPattern *nodeStatePattern(NodeState state)
+inline const NodePattern *nodeStatePattern(NodeState state)
 {
     for (const NodeStateBlink &row : kNodeStatePatterns)
     {
@@ -71,6 +119,19 @@ inline const LedBrightnessPattern *nodeStatePattern(NodeState state)
     }
 
     return nullptr;
+}
+
+/* Apply the pattern of a normal state to the LED. */
+inline LedResult applyNodeStatePattern(NodeState state)
+{
+    const NodePattern *pattern = nodeStatePattern(state);
+    if (pattern == nullptr)
+    {
+        return LedResult::NotReady;
+    }
+
+    return (pattern->kind == NodePattern::Kind::Breath) ? led::apply(pattern->breath)
+                                                        : led::apply(pattern->blink);
 }
 
 /* Name of the state, for logs. */

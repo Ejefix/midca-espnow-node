@@ -25,3 +25,6 @@ tools/generate_device_signature.ps1
 
 # Ключи, сертификаты и бинарные подписи — нигде в git не пушим.
 *.pem
+
+# Сгенерированная подпись конкретной платы (см. LED/ESP_NOW в других репо).
+device_signature.h
