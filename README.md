@@ -31,8 +31,7 @@ ESP_NOW_NODE/
 │   └── src/espnow_node.cpp         the node implementation
 ├── main/
 │   ├── main.cpp                    app_main: init() + begin() loop
-│   ├── idf_component.yml           pulls the components from GitHub
-│   └── idf_component.local.yml     local development (override_path)
+│   └── idf_component.yml           pulls the components from GitHub
 └── sdkconfig.defaults
 ```
 
@@ -77,9 +76,7 @@ At startup the firmware logs `ready on core N`.
 
 ## Build
 
-On a fresh clone the component manager downloads the components from GitHub.
-For local development they are taken from disk via `override_path`
-(`main/idf_component.local.yml`):
+On a fresh clone the component manager downloads the components from GitHub:
 
 ```powershell
 idf.py set-target esp32s3

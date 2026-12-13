@@ -31,8 +31,7 @@ ESP_NOW_NODE/
 │   └── src/espnow_node.cpp         реализация узла
 ├── main/
 │   ├── main.cpp                    app_main: init() + цикл begin()
-│   ├── idf_component.yml           тянет компоненты с GitHub
-│   └── idf_component.local.yml     локальная разработка (override_path)
+│   └── idf_component.yml           тянет компоненты с GitHub
 └── sdkconfig.defaults
 ```
 
@@ -77,9 +76,7 @@ constexpr int kNodeCore = 0; // 0 или 1
 
 ## Сборка
 
-В свежем клоне менеджер компонентов скачивает компоненты с GitHub. Для
-локальной разработки они берутся с диска через `override_path`
-(`main/idf_component.local.yml`):
+В свежем клоне менеджер компонентов скачивает компоненты с GitHub:
 
 ```powershell
 idf.py set-target esp32s3
