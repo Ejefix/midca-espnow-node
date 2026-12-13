@@ -17,3 +17,6 @@ sdkconfig.bak-*
 sdkconfig.defaults.bak-*
 *.bak-*
 *.log
+
+# Локальный авто-скрипт подписи — в репозиторий не кладём.
+tools/generate_device_signature.ps1
