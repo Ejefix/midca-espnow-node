@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS "src/espnow_node.cpp"
+    SRCS "src/espnow_node.cpp" "src/node_state_blink.cpp"
     INCLUDE_DIRS "include"
     REQUIRES
         led
