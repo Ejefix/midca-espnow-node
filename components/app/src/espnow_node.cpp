@@ -2,12 +2,6 @@
 
 #include <cstdio>
 
-#include "esp_event.h"
-#include "esp_netif.h"
-#include "esp_system.h"
-#include "esp_wifi.h"
-#include "nvs_flash.h"
-
 #include "button.h"
 #include "ed25519.h"
 #include "esp_mac.h"
@@ -141,34 +135,6 @@ AppResult EspNowNode::init(int core)
     // 5) ESP-NOW.
     step("ESP-NOW");
 
-    // ---- TEMP PROBE: locate the hang inside the Wi-Fi bring-up ----
-    std::printf("[NODE] free heap: %u\n", static_cast<unsigned>(esp_get_free_heap_size()));
-    std::fflush(stdout);
-
-    step("probe nvs");
-    std::printf("[NODE] probe nvs: %s\n", esp_err_to_name(nvs_flash_init()));
-    std::fflush(stdout);
-
-    step("probe netif");
-    std::printf("[NODE] probe netif: %s\n", esp_err_to_name(esp_netif_init()));
-    std::fflush(stdout);
-
-    step("probe event loop");
-    std::printf("[NODE] probe event: %s\n", esp_err_to_name(esp_event_loop_create_default()));
-    std::fflush(stdout);
-
-    step("probe wifi sta");
-    esp_netif_create_default_wifi_sta();
-    std::fflush(stdout);
-
-    step("probe wifi init");
-    {
-        wifi_init_config_t probeCfg = WIFI_INIT_CONFIG_DEFAULT();
-        const esp_err_t probeErr = esp_wifi_init(&probeCfg);
-        std::printf("[NODE] probe wifi: %s\n", esp_err_to_name(probeErr));
-        std::fflush(stdout);
-    }
-    // ---- END TEMP PROBE ----
 
     const EspNowInitResult netRes = espnow::init(core);
     if (netRes != EspNowInitResult::Ok)
