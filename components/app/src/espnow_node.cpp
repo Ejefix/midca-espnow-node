@@ -1,7 +1,6 @@
-#include "espnow_node_api.h"
+#include "espnow_node.h"
 
 #include <cstdio>
-#include <cstdlib>
 
 #include "button_api.h"
 #include "ed25519_api.h"
@@ -17,53 +16,14 @@
 /*
  * EspNowNode — the node as a single object.
  *
- * bring-up order: status LED -> BOOT button -> manufacturer signature ->
+ * Bring-up order: status LED -> BOOT button -> manufacturer signature ->
  * ESP-NOW -> idle pattern. Every failure is shown on the LED with the code
  * from node_error_blink.h.
  */
 
 namespace
 {
-
-    /*
-     * EspNowNode — внутренняя реализация узла.
-     * Наружу (espnow_node_api.h) видны только функции init()/begin().
-     */
-    class EspNowNode
-    {
-    public:
-        EspNowNode() = default;
-        ~EspNowNode() = default;
-
-        EspNowNode(const EspNowNode &) = delete;
-        EspNowNode &operator=(const EspNowNode &) = delete;
-
-        AppResult init(int core);
-        void begin();
-    };
-
-    /* Единственный экземпляр узла, создаётся/пересоздаётся в espnowNodeAPI::init. */
-    EspNowNode *gNode = nullptr;
     constexpr int mLedGpio = 48;
-
-    /*
-     * Программная ошибка: API вызван до init(). Такого билда быть не должно,
-     * поэтому не возвращаем «ошибку», а останавливаем прошивку.
-     */
-    [[noreturn]] void fatalNotInitialized(const char *function)
-    {
-        std::printf("[NODE] FATAL: %s() called before espnowNodeAPI::init()\n", function);
-        std::fflush(stdout);
-        std::abort();
-    }
-
-    void requireInitialized(const char *function)
-    {
-        if (gNode == nullptr)
-        {
-            fatalNotInitialized(function);
-        }
-    }
 
     /* Our deviceId: the MAC read as a little-endian uint64. */
     uint64_t ownDeviceId()
@@ -82,9 +42,10 @@ namespace
     }
 
     /*
-     * Show a normal state: brightness blink from node_state_blink.h.
-     * Safe to call on every poll iteration: ledAPI::apply() is idempotent and
-     * returns PriorityIgnored while a higher-priority pattern is showing.
+     * Show a normal state: brightness breath or interval blink from
+     * node_state_blink.h. Safe to call on every poll iteration: ledAPI::apply()
+     * is idempotent and returns PriorityIgnored while a higher-priority pattern
+     * is showing.
      */
     void showState(NodeState state)
     {
@@ -127,9 +88,6 @@ namespace
  * A failure stops the chain: the LED shows its blink code (from the table) and
  * the matching AppResult is returned.
  */
-namespace
-{
-
 AppResult EspNowNode::init(int core)
 {
     if ((core != 0) && (core != 1))
@@ -255,37 +213,3 @@ void EspNowNode::begin()
         break;
     }
 }
-
-} // namespace
-
-namespace espnowNodeAPI
-{
-AppResult init(int core)
-{
-    if (gNode != nullptr)
-    {
-        delete gNode; // остановит задачи и освободит ресурсы
-        gNode = nullptr;
-    }
-
-    gNode = new EspNowNode{};
-
-    const AppResult result = gNode->init(core);
-    if (result != AppResult::Ok)
-    {
-        // Неудачный init не должен оставлять «полуживой» объект: следующий
-        // вызов API обязан упасть, а не работать с мусором.
-        delete gNode;
-        gNode = nullptr;
-    }
-
-    return result;
-}
-
-void begin()
-{
-    requireInitialized("espnowNodeAPI::begin");
-    gNode->begin();
-}
-} // namespace espnowNodeAPI
-

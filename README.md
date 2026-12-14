@@ -24,11 +24,11 @@ Part of the [MIDCA](https://midca.by/en/) project — open components of the MID
 ESP_NOW_NODE/
 ├── CMakeLists.txt                  project
 ├── components/app/
-│   ├── include/espnow_node_api.h       entry point API (namespace espnowNodeAPI)
+│   ├── include/espnow_node.h           entry point class (EspNowNode)
 │   ├── include/app_result.h        AppResult enum
 │   ├── include/node_error_blink.h  errors -> LED patterns
 │   ├── include/node_state_blink.h  normal states -> LED patterns
-│   └── src/espnow_node_api.cpp     the node implementation (class hidden)
+│   └── src/espnow_node.cpp         the node implementation
 ├── main/
 │   ├── main.cpp                    app_main: init() + begin() loop
 │   └── idf_component.yml           pulls the components from GitHub
@@ -37,12 +37,12 @@ ESP_NOW_NODE/
 
 ## Logic
 
-Outside, the node is a set of free functions in `namespace espnowNodeAPI`;
-the implementation class is hidden in `espnow_node_api.cpp`:
+`EspNowNode` is the entry point of the node:
 
 ```cpp
-const AppResult res = espnowNodeAPI::init(mNodeCore);   // bring-up, once
-for (;;) { espnowNodeAPI::begin(); vTaskDelay(10); }    // poll, forever
+EspNowNode node;
+const AppResult res = node.init(mNodeCore);        // bring-up, once
+for (;;) { node.begin(); vTaskDelay(10); }         // poll, forever
 ```
 
 `init(core)` brings up, in order:

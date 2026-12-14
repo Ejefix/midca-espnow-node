@@ -1,13 +1,12 @@
 #include <cstdio>
 
-#include "espnow_node_api.h"
+#include "espnow_node.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
 /*
- * Entry point: the node is one object behind the espnowNodeAPI facade.
- * The only knob is the core it runs on.
+ * Entry point: the node is one object. The only knob is the core it runs on.
  */
 namespace
 {
@@ -17,7 +16,9 @@ namespace
 
 extern "C" void app_main(void)
 {
-    const AppResult res = espnowNodeAPI::init(mNodeCore);
+    EspNowNode node;
+
+    const AppResult res = node.init(mNodeCore);
     if (res != AppResult::Ok)
     {
         std::printf("[NODE] init failed: %s\n", appResultText(res));
@@ -30,7 +31,7 @@ extern "C" void app_main(void)
 
     for (;;)
     {
-        espnowNodeAPI::begin();
+        node.begin();
         vTaskDelay(pdMS_TO_TICKS(mPollMs));
     }
 }
