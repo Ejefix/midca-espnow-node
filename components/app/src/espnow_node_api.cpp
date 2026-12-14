@@ -44,7 +44,7 @@ namespace
 
     /* Единственный экземпляр узла, создаётся/пересоздаётся в espnowNodeAPI::init. */
     EspNowNode *gNode = nullptr;
-    constexpr int kLedGpio = 48;
+    constexpr int mLedGpio = 48;
 
     /*
      * Программная ошибка: API вызван до init(). Такого билда быть не должно,
@@ -140,7 +140,7 @@ AppResult EspNowNode::init(int core)
 
     // 1) Status LED. If it does not come up there is nothing to blink on.
     step("LED");
-    const LedInitResult ledRes = ledAPI::init(kLedGpio, core);
+    const LedInitResult ledRes = ledAPI::init(mLedGpio, core);
     if (ledRes != LedInitResult::Ok)
     {
         std::printf("[ALERT NODE] LED: %s\n", ledInitResultText(ledRes));
@@ -159,7 +159,7 @@ AppResult EspNowNode::init(int core)
 
     // 3) Manufacturer signature baked into this firmware.
     step("signature read");
-    uint8_t signature[ed25519API::kSignatureSize]{};
+    uint8_t signature[ed25519API::mSignatureSize]{};
     const Ed25519Result sigRes = ed25519API::signature(signature);
     if (sigRes != Ed25519Result::Ok)
     {

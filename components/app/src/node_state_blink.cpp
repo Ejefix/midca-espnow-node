@@ -36,13 +36,13 @@ struct NodePattern
 
     static constexpr NodePattern blinkPattern(LedColor color, uint8_t brightness,
                                               uint8_t longBlinks, uint8_t shortBlinks,
-                                              uint32_t timeMs, LedColorPriority priority,
+                                              LedColorPriority priority,
                                               uint32_t durationMs)
     {
         return NodePattern{Kind::Blink,
                            LedBrightnessPattern{},
                            LedPattern{color, brightness, longBlinks, shortBlinks,
-                                      timeMs, priority, durationMs}};
+                                      priority, durationMs}};
     }
 };
 
@@ -55,7 +55,7 @@ struct NodeStateBlink
 };
 
 /* The table: one row per normal state. */
-constexpr NodeStateBlink kNodeStatePatterns[] = {
+constexpr NodeStateBlink mNodeStatePatterns[] = {
     // Up and idle: soft green breathing.
     {NodeState::Ready,
      NodePattern::breathPattern(LedColor::Green, 5, 15, 1000, LedColorPriority::One, 0),
@@ -66,18 +66,18 @@ constexpr NodeStateBlink kNodeStatePatterns[] = {
      "Registering"},
     // Confirmation after the whitelist is cleared, then back to Ready.
     {NodeState::WhitelistCleared,
-     NodePattern::blinkPattern(LedColor::Blue, 5, 5, 0, 300, LedColorPriority::Two, 1000),
+     NodePattern::blinkPattern(LedColor::Blue, 5, 5, 0, LedColorPriority::Two, 1000),
      "WhitelistCleared"},
     // Looking for the peer over the channels.
     {NodeState::ScanChannels,
-     NodePattern::blinkPattern(LedColor::Cyan, 5, 2, 2, 1000, LedColorPriority::Two, 1500),
+     NodePattern::blinkPattern(LedColor::Cyan, 5, 2, 2, LedColorPriority::Two, 1500),
      "ScanChannels"}
 };
 
 /* Internal lookup: nullptr when the state has no row yet. */
 const NodePattern *patternFor(NodeState state)
 {
-    for (const NodeStateBlink &row : kNodeStatePatterns)
+    for (const NodeStateBlink &row : mNodeStatePatterns)
     {
         if (row.state == state)
         {
@@ -116,7 +116,7 @@ NodeStateResult applyNodeStatePattern(NodeState state)
 
 const char *nodeStateName(NodeState state)
 {
-    for (const NodeStateBlink &row : kNodeStatePatterns)
+    for (const NodeStateBlink &row : mNodeStatePatterns)
     {
         if (row.state == state)
         {

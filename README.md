@@ -41,7 +41,7 @@ Outside, the node is a set of free functions in `namespace espnowNodeAPI`;
 the implementation class is hidden in `espnow_node_api.cpp`:
 
 ```cpp
-const AppResult res = espnowNodeAPI::init(kNodeCore);   // bring-up, once
+const AppResult res = espnowNodeAPI::init(mNodeCore);   // bring-up, once
 for (;;) { espnowNodeAPI::begin(); vTaskDelay(10); }    // poll, forever
 ```
 
@@ -69,7 +69,7 @@ Everything (the app, the LED task, the ESP-NOW tasks) runs on one core, set in
 `main/main.cpp`:
 
 ```cpp
-constexpr int kNodeCore = 0; // 0 or 1
+constexpr int mNodeCore = 0; // 0 or 1
 ```
 
 At startup the firmware logs `ready on core N`.

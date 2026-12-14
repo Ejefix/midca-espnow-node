@@ -31,7 +31,7 @@ struct NodeErrorBlink
 constexpr LedPattern nodeBlinkPattern(NodeErrorGroup group, uint8_t code)
 {
     return LedPattern{LedColor::Red, 50, static_cast<uint8_t>(group), code,
-                      300, LedColorPriority::Five, 0};
+                      LedColorPriority::Five, 0};
 }
 
 /* Find the pattern for an error; LedColor::Off when there is no code (Ok). */
@@ -52,7 +52,7 @@ LedPattern nodeBlinkFor(const NodeErrorBlink<ErrorType> (&table)[N], ErrorType e
 // ---------------------------------------------------------------------------
 // 1 long — the node itself
 // ---------------------------------------------------------------------------
-constexpr NodeErrorBlink<AppResult> kAppErrorBlinks[] = {
+constexpr NodeErrorBlink<AppResult> mAppErrorBlinks[] = {
     {AppResult::InvalidCore,
      NodeErrorGroup::Node, 1, "AppResult::InvalidCore"},
 
@@ -68,7 +68,7 @@ constexpr NodeErrorBlink<AppResult> kAppErrorBlinks[] = {
 // ---------------------------------------------------------------------------
 // 2 long — LED
 // ---------------------------------------------------------------------------
-constexpr NodeErrorBlink<LedInitResult> kLedErrorBlinks[] = {
+constexpr NodeErrorBlink<LedInitResult> mLedErrorBlinks[] = {
     {LedInitResult::PinConfigFailed,
      NodeErrorGroup::Led, 1, "LedInitResult::PinConfigFailed"},
     {LedInitResult::RmtCreateFailed,
@@ -80,7 +80,7 @@ constexpr NodeErrorBlink<LedInitResult> kLedErrorBlinks[] = {
 };
 
 /* Runtime failures of ledAPI::apply() — a separate enum, so a separate table. */
-constexpr NodeErrorBlink<LedResult> kLedApplyErrorBlinks[] = {
+constexpr NodeErrorBlink<LedResult> mLedApplyErrorBlinks[] = {
     {LedResult::NotReady,
      NodeErrorGroup::Led, 5, "LedResult::NotReady"},
 };
@@ -88,7 +88,7 @@ constexpr NodeErrorBlink<LedResult> kLedApplyErrorBlinks[] = {
 // ---------------------------------------------------------------------------
 // 3 long — BUTTON
 // ---------------------------------------------------------------------------
-constexpr NodeErrorBlink<ButtonInitResult> kButtonErrorBlinks[] = {
+constexpr NodeErrorBlink<ButtonInitResult> mButtonErrorBlinks[] = {
     {ButtonInitResult::PinConfigFailed,
      NodeErrorGroup::Button, 1, "ButtonInitResult::PinConfigFailed"},
 };
@@ -96,7 +96,7 @@ constexpr NodeErrorBlink<ButtonInitResult> kButtonErrorBlinks[] = {
 // ---------------------------------------------------------------------------
 // 4 long — ESP-NOW
 // ---------------------------------------------------------------------------
-constexpr NodeErrorBlink<EspNowInitResult> kEspNowErrorBlinks[] = {
+constexpr NodeErrorBlink<EspNowInitResult> mEspNowErrorBlinks[] = {
     {EspNowInitResult::WifiNvsFailed,
      NodeErrorGroup::EspNow, 1, "EspNowInitResult::WifiNvsFailed"},
     {EspNowInitResult::WifiNetifFailed,
@@ -122,7 +122,7 @@ constexpr NodeErrorBlink<EspNowInitResult> kEspNowErrorBlinks[] = {
 // ---------------------------------------------------------------------------
 // 5 long — Ed25519
 // ---------------------------------------------------------------------------
-constexpr NodeErrorBlink<Ed25519Result> kEd25519ErrorBlinks[] = {
+constexpr NodeErrorBlink<Ed25519Result> mEd25519ErrorBlinks[] = {
     {Ed25519Result::BadArgument,
      NodeErrorGroup::Ed25519, 1, "Ed25519Result::BadArgument"},
     {Ed25519Result::SignatureMissing,
@@ -144,30 +144,30 @@ constexpr NodeErrorBlink<Ed25519Result> kEd25519ErrorBlinks[] = {
 
 LedPattern nodeBlinkFor(AppResult error)
 {
-    return nodeBlinkFor(kAppErrorBlinks, error);
+    return nodeBlinkFor(mAppErrorBlinks, error);
 }
 
 LedPattern nodeBlinkFor(LedInitResult error)
 {
-    return nodeBlinkFor(kLedErrorBlinks, error);
+    return nodeBlinkFor(mLedErrorBlinks, error);
 }
 
 LedPattern nodeBlinkFor(LedResult error)
 {
-    return nodeBlinkFor(kLedApplyErrorBlinks, error);
+    return nodeBlinkFor(mLedApplyErrorBlinks, error);
 }
 
 LedPattern nodeBlinkFor(ButtonInitResult error)
 {
-    return nodeBlinkFor(kButtonErrorBlinks, error);
+    return nodeBlinkFor(mButtonErrorBlinks, error);
 }
 
 LedPattern nodeBlinkFor(EspNowInitResult error)
 {
-    return nodeBlinkFor(kEspNowErrorBlinks, error);
+    return nodeBlinkFor(mEspNowErrorBlinks, error);
 }
 
 LedPattern nodeBlinkFor(Ed25519Result error)
 {
-    return nodeBlinkFor(kEd25519ErrorBlinks, error);
+    return nodeBlinkFor(mEd25519ErrorBlinks, error);
 }

@@ -11,13 +11,13 @@
  */
 namespace
 {
-    constexpr int kNodeCore = 0;
-    constexpr uint32_t kPollMs = 10;
+    constexpr int mNodeCore = 0;
+    constexpr uint32_t mPollMs = 10;
 } // namespace
 
 extern "C" void app_main(void)
 {
-    const AppResult res = espnowNodeAPI::init(kNodeCore);
+    const AppResult res = espnowNodeAPI::init(mNodeCore);
     if (res != AppResult::Ok)
     {
         std::printf("[NODE] init failed: %s\n", appResultText(res));
@@ -31,6 +31,6 @@ extern "C" void app_main(void)
     for (;;)
     {
         espnowNodeAPI::begin();
-        vTaskDelay(pdMS_TO_TICKS(kPollMs));
+        vTaskDelay(pdMS_TO_TICKS(mPollMs));
     }
 }

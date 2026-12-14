@@ -41,7 +41,7 @@ ESP_NOW_NODE/
 реализации скрыт в `espnow_node_api.cpp`:
 
 ```cpp
-const AppResult res = espnowNodeAPI::init(kNodeCore);   // подъём, один раз
+const AppResult res = espnowNodeAPI::init(mNodeCore);   // подъём, один раз
 for (;;) { espnowNodeAPI::begin(); vTaskDelay(10); }    // опрос, вечно
 ```
 
@@ -69,7 +69,7 @@ for (;;) { espnowNodeAPI::begin(); vTaskDelay(10); }    // опрос, вечн�
 задаётся в `main/main.cpp`:
 
 ```cpp
-constexpr int kNodeCore = 0; // 0 или 1
+constexpr int mNodeCore = 0; // 0 или 1
 ```
 
 При старте прошивка печатает `ready on core N`.

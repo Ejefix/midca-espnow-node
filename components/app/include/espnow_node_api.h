@@ -10,7 +10,7 @@
  * functions in namespace espnowNodeAPI are visible. The node object itself is
  * hidden in espnow_node_api.cpp, exactly like ledAPI hides the LED driver.
  *
- *     const AppResult res = espnowNodeAPI::init(kNodeCore); // bring-up, once
+ *     const AppResult res = espnowNodeAPI::init(mNodeCore); // bring-up, once
  *     for (;;) { espnowNodeAPI::begin(); vTaskDelay(...); } // poll, forever
  *
  * A repeated init() recreates the node (like ledAPI::init() recreates the
